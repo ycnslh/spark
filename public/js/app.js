@@ -493,7 +493,10 @@ function renderWakeState(id) {
     timeout: 'Délai de confirmation dépassé.',
     failed: 'Échec de l’envoi du réveil.',
   };
-  card.querySelector('.wake-state').textContent = labels[wakeStates.get(id)] || '';
+  const state = wakeStates.get(id);
+  if (state) card.dataset.wake = state;
+  else delete card.dataset.wake;
+  card.querySelector('.wake-state').textContent = labels[state] || '';
 }
 
 let pollTimer = null;

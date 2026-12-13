@@ -13,7 +13,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', dark ? '#101c23' : '#f5f7f8');
+      ?.setAttribute('content', dark ? '#0c0d17' : '#f3f4fb');
     const button = document.getElementById('theme-toggle');
     if (button) {
       button.textContent = dark ? 'Thème clair' : 'Thème sombre';
