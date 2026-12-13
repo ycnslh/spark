@@ -60,7 +60,8 @@ spark/
 │   ├── index.html                  # entrée Vite
 │   └── src/                        # App.tsx, composants shadcn, hooks, API typée
 ├── public/
-│   ├── icon.svg, favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png
+│   ├── favicon.svg, favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png
+│   ├── icon-maskable-512.png, splash-1170x2532.png, splash-1290x2796.png
 │   ├── manifest.webmanifest, offline.html
 │   ├── sw.js, theme-init.js
 ├── dist/                           # build (généré, non commité)

@@ -1,13 +1,14 @@
 {
-  "name": "Spark",
+  "id": "/",
+  "name": "Spark · Network Wake Systems",
   "short_name": "Spark",
   "description": "Réveillez et gérez les appareils de votre réseau",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f5f7f8",
-  "theme_color": "#f5f7f8",
+  "background_color": "#050b10",
+  "theme_color": "#050b10",
   "lang": "fr",
   "categories": ["utilities", "productivity"],
   "icons": [
@@ -21,10 +22,16 @@
       "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "/icon.svg",
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

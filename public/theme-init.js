@@ -11,5 +11,5 @@
   document.documentElement.classList.toggle('dark', dark);
   document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', dark ? '#101c23' : '#f5f7f8');
+  if (meta) meta.setAttribute('content', dark ? '#050b10' : '#f1f8fb');
 })();

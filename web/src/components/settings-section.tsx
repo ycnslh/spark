@@ -1,5 +1,12 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
-import { DownloadIcon, Loader2Icon, PlusIcon, Trash2Icon, UploadIcon } from 'lucide-react';
+import {
+  DownloadIcon,
+  FileJsonIcon,
+  Loader2Icon,
+  PlusIcon,
+  Trash2Icon,
+  UploadIcon,
+} from 'lucide-react';
 import { toast } from '@/components/ui/toast';
 
 import {
@@ -29,7 +36,8 @@ export function SettingsSection({ tags, onTagsChanged, onDataChanged }: Settings
   const formId = useId();
   const fileRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState('');
-  const [color, setColor] = useState('#007568');
+  const [color, setColor] = useState('#23e4fa');
+  const [fileName, setFileName] = useState('');
   const [tagFeedback, setTagFeedback] = useState('');
   const [creating, setCreating] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Tag | null>(null);
@@ -77,7 +85,10 @@ export function SettingsSection({ tags, onTagsChanged, onDataChanged }: Settings
     setImportFeedback('');
     setImportStats(null);
     const file = fileRef.current?.files?.[0];
-    if (!file) return;
+    if (!file) {
+      setImportFeedback('Choisissez d’abord un fichier JSON à importer.');
+      return;
+    }
     try {
       if (file.size > 512 * 1024) throw new Error('Le fichier doit faire moins de 512 Ko.');
       const payload: unknown = JSON.parse(await file.text());
@@ -102,6 +113,7 @@ export function SettingsSection({ tags, onTagsChanged, onDataChanged }: Settings
       const { stats } = await api.importData(importPayload);
       setImportStats(stats);
       setImportPayload(null);
+      setFileName('');
       if (fileRef.current) fileRef.current.value = '';
       toast.success('Import terminé');
       await onDataChanged();
@@ -208,15 +220,25 @@ export function SettingsSection({ tags, onTagsChanged, onDataChanged }: Settings
 
             <form onSubmit={prepareImport} className="grid gap-3">
               <div className="grid gap-2">
-                <Label htmlFor={`${formId}-import`}>Fichier Spark (.json)</Label>
-                <Input
+                <Label>Fichier Spark (.json)</Label>
+                <input
                   ref={fileRef}
-                  id={`${formId}-import`}
                   type="file"
                   accept=".json,application/json"
-                  required
-                  className="h-10 py-2"
+                  className="hidden"
+                  onChange={(event) => {
+                    setFileName(event.target.files?.[0]?.name ?? '');
+                    setImportFeedback('');
+                  }}
                 />
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button type="button" variant="outline" onClick={() => fileRef.current?.click()}>
+                    <FileJsonIcon aria-hidden="true" /> Choisir un fichier
+                  </Button>
+                  <span className="text-muted-foreground min-w-0 flex-1 truncate text-sm">
+                    {fileName || 'Aucun fichier sélectionné'}
+                  </span>
+                </div>
               </div>
               <Button type="submit" variant="outline" className="justify-start">
                 <UploadIcon aria-hidden="true" /> Préparer l’import
@@ -224,7 +246,7 @@ export function SettingsSection({ tags, onTagsChanged, onDataChanged }: Settings
             </form>
 
             {importStats && (
-              <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">
+              <p role="status" className="text-primary text-sm">
                 {importStats.devices} appareil(s) et {importStats.tags} tag(s) importés ;{' '}
                 {importStats.skipped} entrée(s) ignorée(s).
               </p>

@@ -30,20 +30,15 @@ export const toast = {
 
 const VARIANT_CLASSES: Record<ToastVariant, string> = {
   default: 'border-border bg-popover text-popover-foreground',
-  success:
-    'border-emerald-600/30 bg-emerald-50 text-emerald-950 dark:bg-emerald-950 dark:text-emerald-50',
-  warning: 'border-amber-600/30 bg-amber-50 text-amber-950 dark:bg-amber-950 dark:text-amber-50',
-  error: 'border-destructive/30 bg-destructive/10 text-foreground',
+  success: 'border-primary/40 bg-popover text-foreground',
+  warning: 'border-wake/50 bg-popover text-foreground',
+  error: 'border-destructive/40 bg-popover text-foreground',
 };
 
 const VARIANT_ICONS: Record<ToastVariant, React.ReactNode> = {
   default: <InfoIcon className="size-4" aria-hidden="true" />,
-  success: (
-    <CircleCheckIcon className="size-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
-  ),
-  warning: (
-    <TriangleAlertIcon className="size-4 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-  ),
+  success: <CircleCheckIcon className="text-primary size-4" aria-hidden="true" />,
+  warning: <TriangleAlertIcon className="text-wake size-4" aria-hidden="true" />,
   error: <OctagonXIcon className="text-destructive size-4" aria-hidden="true" />,
 };
 
