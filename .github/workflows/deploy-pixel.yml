@@ -28,21 +28,29 @@ jobs:
       - uses: actions/checkout@v7
 
       # Les secrets passent par l'environnement, jamais par la ligne de commande.
+      # Variable de dépôt SPARK_AUTH : `off` désactive l'authentification (accès
+      # LAN/tailnet seulement), toute autre valeur (défaut) l'active.
       - name: Generate .env
         env:
+          SPARK_AUTH: ${{ vars.SPARK_AUTH || 'on' }}
           AUTH_USER: ${{ secrets.AUTH_USER }}
           AUTH_PASS: ${{ secrets.AUTH_PASS }}
         run: |
           set -euo pipefail
-          if [ -z "${AUTH_USER}" ] || [ -z "${AUTH_PASS}" ]; then
-            echo "::error::Secrets AUTH_USER / AUTH_PASS absents ou vides"
-            exit 1
-          fi
           umask 077
           {
-            echo "AUTH_USER=${AUTH_USER}"
-            echo "AUTH_PASS=${AUTH_PASS}"
-            echo "REQUIRE_AUTH=true"
+            if [ "${SPARK_AUTH}" = "off" ]; then
+              echo "::warning::SPARK_AUTH=off : Spark est déployé SANS authentification" >&2
+              echo "REQUIRE_AUTH=false"
+            else
+              if [ -z "${AUTH_USER}" ] || [ -z "${AUTH_PASS}" ]; then
+                echo "::error::Secrets AUTH_USER / AUTH_PASS absents ou vides" >&2
+                exit 1
+              fi
+              echo "AUTH_USER=${AUTH_USER}"
+              echo "AUTH_PASS=${AUTH_PASS}"
+              echo "REQUIRE_AUTH=true"
+            fi
             # Traefik joint Spark depuis un réseau Docker (172.16.0.0/12) :
             # seuls ces proxys sont crus sur X-Forwarded-*, pas les clients du LAN.
             echo "TRUST_PROXY=${{ vars.TRUST_PROXY || '172.16.0.0/12' }}"
@@ -59,9 +67,11 @@ jobs:
           set -euo pipefail
           code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8085/health)
           test "$code" = "200" || { echo "::error::/health a répondu $code"; exit 1; }
-          # Sans identifiants, l'API doit refuser (authentification active).
-          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8085/api/devices)
-          test "$code" = "401" || { echo "::error::auth inactive (/api/devices -> $code)"; exit 1; }
+          # Avec l'auth active, l'API doit refuser les requêtes anonymes.
+          if [ "${{ vars.SPARK_AUTH || 'on' }}" != "off" ]; then
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8085/api/devices)
+            test "$code" = "401" || { echo "::error::auth inactive (/api/devices -> $code)"; exit 1; }
+          fi
 
       - name: Show status
         if: always()
