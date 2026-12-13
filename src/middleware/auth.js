@@ -42,6 +42,8 @@ function basicAuth(req, res, next) {
 }
 
 function challenge(res) {
+  // Seul ce point de refus alimente le limiteur d'échecs d'authentification.
+  if (res.locals?.recordAuthFailure) res.locals.recordAuthFailure();
   res.set('WWW-Authenticate', 'Basic realm="Spark"');
   res.status(401).send('Authentification requise');
 }

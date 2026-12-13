@@ -7,6 +7,10 @@ const STATIC_ASSETS = [
   '/offline.html',
   '/manifest.webmanifest',
   '/icon.svg',
+  '/favicon.ico',
+  '/apple-touch-icon.png',
+  '/icon-192.png',
+  '/icon-512.png',
   '/static.css',
   '/theme-init.js',
 ];

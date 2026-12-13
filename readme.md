@@ -188,7 +188,7 @@ spark/
 ├── web/                       # front React + TypeScript + Tailwind + shadcn/ui
 │   ├── index.html             # entrée Vite
 │   └── src/                   # App, composants shadcn, hooks, API typée
-├── public/                    # PWA: icon.svg, manifest, offline.html, sw.js, theme-init.js
+├── public/                    # PWA: icon.svg + PNG 192/512, favicon.ico, apple-touch-icon.png, manifest, offline.html, sw.js, theme-init.js
 ├── dist/                      # build Vite (index, assets hachés, static.css, sw.js)
 ├── scripts/
 │   ├── migrate-csv-to-sqlite.js
@@ -200,6 +200,8 @@ spark/
 ```
 
 Les routes de planification et de gestion des tokens suivent les mêmes protections Basic Auth et gardes d'écriture que les appareils (Basic désactivée seulement si les identifiants ne sont pas configurés). Un token ne donne accès à aucune autre API. Seul `GET /wake/:nom?token=…` contourne Basic et l'origine pour l'appareil correspondant (nom, MAC ou id) ; les tokens invalides, révoqués ou d'un autre appareil renvoient le même 401 et comptent dans le limiteur d'échecs d'authentification. Le limiteur de réveil reste actif.
+
+Le limiteur d'échecs d'authentification (`AUTH_RATE_LIMIT`, 5 par minute et par IP par défaut) ne compte que les refus réellement émis par l'authentification : 401 de Basic Auth et 401 des liens `/wake/…?token=…`. Les 404 de fichiers statiques, les 400 de validation, les 403 d'origine et les réponses réussies ne consomment plus le quota. Après le seuil, l'IP reçoit un 429 « Trop d'échecs d'authentification » pendant la fenêtre, y compris avec de bons identifiants ; le brute-force de mot de passe et de token reste donc freiné.
 
 Stack : Node.js 22 ou plus récent (Node 26 dans l’image Docker), Express 5.3, better-sqlite3 13, Helmet, express-rate-limit 8. Le frontend est un build Vite (React 19, TypeScript, Tailwind CSS 4) qui utilise exclusivement les composants shadcn/ui et leurs primitives Radix. Aucun CDN, aucune police distante : Geist est embarquée par le build et la CSP reste `script-src 'self'`, `style-src 'self'`, `font-src 'self'`.
 
@@ -224,7 +226,7 @@ ESLint 10.14 utilise `eslint.config.js` : règles recommandées et règles du pr
 
 `GET /sw.js` est servi par Express avant les fichiers statiques, sous la même authentification et CSP (`script-src 'self'`). Il porte `Cache-Control: no-cache`. Après le build Vite, `scripts/build-precache.js` écrit `dist/precache-manifest.json` avec les assets hachés et les fichiers PWA ; au démarrage, le serveur calcule un SHA-256 tronqué à 16 caractères à partir du worker et de ces fichiers. Aucun numéro de cache n'est à maintenir à la main. Redémarre Spark après une modification des assets.
 
-Le précache couvre `offline.html`, `static.css`, `theme-init.js`, l'icône, le manifest, les polices et tous les assets `dist/assets/`. Les assets utilisent stale-while-revalidate : réponse du cache puis mise à jour en arrière-plan. Les navigations passent d'abord par le réseau et affichent `offline.html` si le réseau échoue ; aucune page authentifiée (`/` et `index.html` compris) n'est enregistrée. `/api/` (dont SSE), `/wake/` et `/health` contournent entièrement le worker. Les réponses non réussies ou redirigées, les autres origines et les URL d'assets avec query string ne sont jamais mises en cache. À l'activation, les anciens caches `spark-*` sont supprimés.
+Le précache couvre `offline.html`, `static.css`, `theme-init.js`, les icônes (`icon.svg`, `favicon.ico`, `apple-touch-icon.png`, PNG 192/512), le manifest, les polices et tous les assets `dist/assets/`. Les assets utilisent stale-while-revalidate : réponse du cache puis mise à jour en arrière-plan. Les navigations passent d'abord par le réseau et affichent `offline.html` si le réseau échoue ; aucune page authentifiée (`/` et `index.html` compris) n'est enregistrée. `/api/` (dont SSE), `/wake/` et `/health` contournent entièrement le worker. Les réponses non réussies ou redirigées, les autres origines et les URL d'assets avec query string ne sont jamais mises en cache. À l'activation, les anciens caches `spark-*` sont supprimés.
 
 La page hors ligne est en français, utilise Tailwind compilé dans `static.css` et ne contient aucun script inline. Le serveur doit avoir été visité en ligne pour installer ce cache ; la gestion et le réveil des appareils nécessitent le réseau. Les mises à jour du worker suivent le cycle du navigateur ; HTTPS (ou localhost) est nécessaire à son enregistrement.
 
