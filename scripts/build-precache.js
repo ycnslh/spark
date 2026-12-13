@@ -1,0 +1,37 @@
+#!/usr/bin/env node
+const { readdirSync, readFileSync, statSync, writeFileSync } = require('node:fs');
+const path = require('node:path');
+
+const distDir = path.resolve(__dirname, '../dist');
+const STATIC_ASSETS = [
+  '/offline.html',
+  '/manifest.webmanifest',
+  '/icon.svg',
+  '/static.css',
+  '/theme-init.js',
+];
+
+function walk(directory, prefix = '') {
+  return readdirSync(directory).flatMap((entry) => {
+    const absolute = path.join(directory, entry);
+    const relative = `${prefix}/${entry}`;
+    return statSync(absolute).isDirectory() ? walk(absolute, relative) : [relative];
+  });
+}
+
+const assets = walk(path.join(distDir, 'assets'))
+  .filter((file) => !file.endsWith('.map'))
+  .map((file) => `/assets${file}`);
+
+const precache = [...new Set([...STATIC_ASSETS, ...assets])].sort();
+
+for (const asset of precache) {
+  readFileSync(path.join(distDir, asset.slice(1)));
+}
+
+writeFileSync(
+  path.join(distDir, 'precache-manifest.json'),
+  `${JSON.stringify(precache, null, 2)}\n`
+);
+
+console.log(`Precache: ${precache.length} fichiers.`);

@@ -6,9 +6,10 @@ const path = require('node:path');
 const vm = require('node:vm');
 const express = require('express');
 const request = require('supertest');
-const { createServiceWorkerHandler, PRECACHE_ASSETS } = require('../src/routes/serviceWorker');
+const { createServiceWorkerHandler, readPrecacheAssets } = require('../src/routes/serviceWorker');
 
-const publicDir = path.resolve(__dirname, '../public');
+const publicDir = path.resolve(__dirname, '../dist');
+const PRECACHE_ASSETS = readPrecacheAssets(publicDir);
 
 function workerApp(dir) {
   const app = express();
@@ -211,7 +212,7 @@ test('navigations use network first, never cache HTML, and fall back to offline.
 test('static assets use stale-while-revalidate and reject non-ok or redirected cache writes', async () => {
   const worker = await workerHarness();
   const cache = await worker.storage.open(worker.cacheName);
-  await cache.put('/style.css', new Response('old'));
+  await cache.put('/static.css', new Response('old'));
   let release;
   worker.setFetch(
     () =>
@@ -219,22 +220,22 @@ test('static assets use stale-while-revalidate and reject non-ok or redirected c
         release = resolve;
       })
   );
-  const event = worker.dispatch('fetch', '/style.css');
+  const event = worker.dispatch('fetch', '/static.css');
   assert.equal(await (await event.response).text(), 'old');
   release(new Response('new'));
   await event.settled();
-  assert.equal(await (await cache.match('/style.css')).text(), 'new');
+  assert.equal(await (await cache.match('/static.css')).text(), 'new');
   for (const res of [new Response('error', { status: 500 }), { ok: true, redirected: true }]) {
     worker.setFetch(async () => res);
-    const fetchEvent = worker.dispatch('fetch', '/style.css');
+    const fetchEvent = worker.dispatch('fetch', '/static.css');
     await fetchEvent.response;
     await fetchEvent.settled();
-    assert.equal(await (await cache.match('/style.css')).text(), 'new');
+    assert.equal(await (await cache.match('/static.css')).text(), 'new');
   }
   worker.setFetch(async () => {
     throw new Error('offline');
   });
-  const offline = worker.dispatch('fetch', '/style.css');
+  const offline = worker.dispatch('fetch', '/static.css');
   assert.equal(await (await offline.response).text(), 'new');
   await offline.settled();
 });
@@ -257,11 +258,11 @@ test('API, wake, health, cross-origin, unknown files and writes bypass the worke
     '/index.html',
     '/unknown',
     '/sw.js',
-    '/style.css?token=secret',
-    'https://other.test/style.css',
+    '/static.css?token=secret',
+    'https://other.test/static.css',
   ]) {
     assert.equal(worker.dispatch('fetch', pathname).response, undefined, pathname);
   }
-  assert.equal(worker.dispatch('fetch', '/style.css', { method: 'POST' }).response, undefined);
+  assert.equal(worker.dispatch('fetch', '/static.css', { method: 'POST' }).response, undefined);
   assert.equal(calls, 0);
 });

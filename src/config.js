@@ -25,7 +25,8 @@ if (process.env.NODE_ENV === 'production' && process.env.AUTH_PASS === 'changeme
 module.exports = {
   rootDir,
   port: parseInt(process.env.PORT, 10) || 3000,
-  publicDir: path.join(rootDir, 'public'),
+  // Build Vite (index.html, assets hachés, sw.js, manifest, page hors ligne).
+  publicDir: process.env.PUBLIC_DIR || path.join(rootDir, 'dist'),
   dataDir: path.join(rootDir, 'data'),
   dbPath: process.env.DB_PATH || path.join(rootDir, 'data', 'spark.db'),
   legacyCsvPath: path.join(rootDir, 'devices.csv'),

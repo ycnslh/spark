@@ -185,40 +185,48 @@ spark/
 │   ├── routes/                # devices, wake, status, health
 │   ├── services/              # db, deviceStore, wolSender, pinger
 │   └── utils/                 # logger, mac, html
-├── public/                    # PWA: index.html, style.css, js/, sw.js, manifest
-├── scripts/migrate-csv-to-sqlite.js
+├── web/                       # front React + TypeScript + Tailwind + shadcn/ui
+│   ├── index.html             # entrée Vite
+│   └── src/                   # App, composants shadcn, hooks, API typée
+├── public/                    # PWA: icon.svg, manifest, offline.html, sw.js, theme-init.js
+├── dist/                      # build Vite (index, assets hachés, static.css, sw.js)
+├── scripts/
+│   ├── migrate-csv-to-sqlite.js
+│   └── build-precache.js      # manifeste de précache généré après le build
 ├── tests/                     # node --test
 ├── data/spark.db              # DB SQLite (volume Docker)
-├── Dockerfile                 # multi-stage, user non-root, tini
+├── Dockerfile                 # build Vite + runtime multi-stage, non-root, tini
 └── docker-compose.yml
 ```
 
 Les routes de planification et de gestion des tokens suivent les mêmes protections Basic Auth et gardes d'écriture que les appareils (Basic désactivée seulement si les identifiants ne sont pas configurés). Un token ne donne accès à aucune autre API. Seul `GET /wake/:nom?token=…` contourne Basic et l'origine pour l'appareil correspondant (nom, MAC ou id) ; les tokens invalides, révoqués ou d'un autre appareil renvoient le même 401 et comptent dans le limiteur d'échecs d'authentification. Le limiteur de réveil reste actif.
 
-Stack : Node.js 22 ou plus récent (Node 26 dans l’image Docker), Express 5.3, better-sqlite3 13, Helmet, express-rate-limit 8. Aucun framework côté frontend (vanilla JS modulaire + service worker).
+Stack : Node.js 22 ou plus récent (Node 26 dans l’image Docker), Express 5.3, better-sqlite3 13, Helmet, express-rate-limit 8. Le frontend est un build Vite (React 19, TypeScript, Tailwind CSS 4) qui utilise exclusivement les composants shadcn/ui et leurs primitives Radix. Aucun CDN, aucune police distante : Geist est embarquée par le build et la CSP reste `script-src 'self'`, `style-src 'self'`, `font-src 'self'`.
 
 ## Développement
 
 ```bash
 npm install
 cp .env.example .env
-npm start                  # dev local
-npm test                   # tests (node --test, supertest)
-npm run lint               # ESLint 10.14, configuration flat
+npm start                  # serveur Express sur le build dist/ (après npm run build)
+npm run dev                # serveur Vite avec proxy vers Express (API sur :3000)
+npm run build              # TypeScript + Vite + Tailwind statique + manifeste PWA
+npm test                   # build puis tests (node --test, supertest)
+npm run lint               # ESLint + vérification TypeScript
 npm run format:check       # Prettier
 ```
 
 Utilise Node.js 22 pour le développement et les dépendances natives SQLite. Si le Node par défaut est différent, lance les commandes via `npx --yes --package=node@22 --call "npm test"` (idem pour `npm run lint`, `npm run format:check` et `npm audit`). Après un changement de version Node, réinstalle les dépendances natives avec cette version.
 
-ESLint 10.14 utilise `eslint.config.js` : règles recommandées et règles du projet, backend/scripts/tests en CommonJS Node, `public/js/` en modules navigateur et `public/sw.js` en environnement service worker. Les exclusions `node_modules`, `data` et `coverage` sont dans cette configuration. Voir le [guide de migration ESLint](https://eslint.org/docs/latest/use/configure/migration-guide).
+ESLint 10.14 utilise `eslint.config.js` : règles recommandées et règles du projet, backend/scripts/tests en CommonJS Node, frontend TypeScript/React en modules navigateur et `public/sw.js` en environnement service worker. `npm run lint` exécute aussi `tsc -b`. Les exclusions `node_modules`, `data`, `coverage` et `dist` sont dans cette configuration. Voir le [guide de migration ESLint](https://eslint.org/docs/latest/use/configure/migration-guide).
 
 ## Cache PWA et mode hors ligne
 
-`GET /sw.js` est servi par Express avant les fichiers statiques, sous la même authentification et CSP (`script-src 'self'`). Il porte `Cache-Control: no-cache`. Au démarrage, le serveur calcule un SHA-256 tronqué à 16 caractères à partir du worker et du contenu des fichiers précachés ; aucun numéro de cache n'est à maintenir à la main. Redémarre Spark après une modification des assets. La liste est centralisée dans `src/routes/serviceWorker.js` : y ajouter les futurs fichiers statiques à précacher.
+`GET /sw.js` est servi par Express avant les fichiers statiques, sous la même authentification et CSP (`script-src 'self'`). Il porte `Cache-Control: no-cache`. Après le build Vite, `scripts/build-precache.js` écrit `dist/precache-manifest.json` avec les assets hachés et les fichiers PWA ; au démarrage, le serveur calcule un SHA-256 tronqué à 16 caractères à partir du worker et de ces fichiers. Aucun numéro de cache n'est à maintenir à la main. Redémarre Spark après une modification des assets.
 
-Seuls `offline.html`, les CSS, l'icône, le manifest et les modules JS sont précachés. Les assets utilisent stale-while-revalidate : réponse du cache puis mise à jour en arrière-plan. Les navigations passent d'abord par le réseau et affichent `offline.html` si le réseau échoue ; aucune page authentifiée (`/` et `index.html` compris) n'est enregistrée. `/api/` (dont SSE), `/wake/` et `/health` contournent entièrement le worker. Les réponses non réussies ou redirigées, les autres origines et les URL d'assets avec query string ne sont jamais mises en cache. À l'activation, les anciens caches `spark-*` sont supprimés.
+Le précache couvre `offline.html`, `static.css`, `theme-init.js`, l'icône, le manifest, les polices et tous les assets `dist/assets/`. Les assets utilisent stale-while-revalidate : réponse du cache puis mise à jour en arrière-plan. Les navigations passent d'abord par le réseau et affichent `offline.html` si le réseau échoue ; aucune page authentifiée (`/` et `index.html` compris) n'est enregistrée. `/api/` (dont SSE), `/wake/` et `/health` contournent entièrement le worker. Les réponses non réussies ou redirigées, les autres origines et les URL d'assets avec query string ne sont jamais mises en cache. À l'activation, les anciens caches `spark-*` sont supprimés.
 
-La page hors ligne est en français, utilise le CSS existant et ne contient aucun script inline. Le serveur doit avoir été visité en ligne pour installer ce cache ; la gestion et le réveil des appareils nécessitent le réseau. Les mises à jour du worker suivent le cycle du navigateur ; HTTPS (ou localhost) est nécessaire à son enregistrement.
+La page hors ligne est en français, utilise Tailwind compilé dans `static.css` et ne contient aucun script inline. Le serveur doit avoir été visité en ligne pour installer ce cache ; la gestion et le réveil des appareils nécessitent le réseau. Les mises à jour du worker suivent le cycle du navigateur ; HTTPS (ou localhost) est nécessaire à son enregistrement.
 
 ## Docker durci
 
@@ -243,39 +251,35 @@ MIT
 
 ## Interface, thèmes et accessibilité
 
-L’interface utilise un système de variables CSS : surfaces, texte, accent vert, espacements,
-rayons et ombres. La grille des appareils s’adapte à la largeur disponible ; les tableaux
-s’affichent sous forme de cartes sous 1024 px. Sur téléphone, « Ajouter un appareil » reste
-accessible en bas de l’écran, avec les marges de sécurité iPhone. Les contrôles et leurs labels
-cliquables ont des cibles d’au moins 44 px. Les icônes sont dans `/icons.svg`, sans CDN ni police
-externe ; Helmet limite désormais aussi les styles et polices à la même origine.
+L’interface est reconstruite avec shadcn/ui (style `radix-nova`) et Tailwind CSS 4. Les
+tokens shadcn définissent surfaces, texte, accent vert, rayons et focus dans `web/src/theme.css`.
+Aucun composant d’une autre bibliothèque n’est utilisé : boutons, cartes, dialogues, menus,
+sélecteurs, cases, interrupteurs, tableaux, badges et notifications viennent de `shadcn`/Radix.
+La grille des appareils s’adapte à la largeur ; le tableau des planifications devient une liste
+de cartes sur mobile. Les zones tactiles principales font au moins 44 px.
 
-Au premier affichage, le thème suit `prefers-color-scheme`. Le bouton de thème mémorise le
-choix dans `localStorage` (`spark-theme`), avec gestion du stockage indisponible. Supprimer
-cette clé rétablit le suivi automatique du système. Le script local `js/theme.js`, chargé avant
-le CSS, évite un premier affichage dans le mauvais thème et synchronise `meta theme-color`.
-La page hors ligne et les résultats des liens de réveil utilisent le même thème.
+Au premier affichage, le thème suit `prefers-color-scheme`. Le menu de thème propose Système,
+Clair et Sombre ; next-themes mémorise le choix dans `localStorage` (`spark-theme`). Supprimer
+cette clé rétablit le suivi automatique. Le script local `theme-init.js`, chargé avant le CSS,
+évite un premier affichage dans le mauvais thème et synchronise `meta theme-color`. La page
+hors ligne et les résultats des liens de réveil utilisent le même thème et `static.css`.
 
 La navigation comprend un lien d’évitement, des repères et titres, des labels et des messages
-liés aux champs. Les modales isolent le fond avec `inert`, piègent Tab/Maj+Tab, se ferment avec
-Échap et restituent le focus. Le statut se lit en texte, et les mises à jour SSE, résultats de
-réveil et erreurs sont annoncés dans des régions polies. Les animations respectent
-`prefers-reduced-motion`. Les couleurs des tags restent conservées dans l’API et les exports ;
-les puces utilisent une palette neutre pour garantir leur contraste, quelle que soit la couleur
-choisie. Les tags s’ajoutent dans « Organiser et sauvegarder » et s’associent aux appareils
-dans leur formulaire. La recherche couvre aussi les tags, avec un filtre dédié.
+liés aux champs. Les dialogues Radix piègent le focus, se ferment avec Échap et restituent le
+focus. Le statut se lit en texte, et les mises à jour SSE, résultats de réveil et erreurs sont
+annoncés dans des régions polies. Les animations respectent `prefers-reduced-motion`. Les
+couleurs des tags restent conservées dans l’API et les exports ; les puces utilisent une palette
+neutre pour garantir leur contraste, quelle que soit la couleur choisie.
 
 L’import/export conserve les endpoints existants et ne contient ni tokens ni planifications.
 L’import demande une confirmation, affiche le bilan et accepte au maximum 512 Ko. Les secrets
-de tokens restent seulement en mémoire et disparaissent à la fermeture de leur panneau.
+de tokens restent seulement en mémoire et disparaissent au rechargement.
 
-Validation de cette refonte : Chromium headless (le navigateur intégré Orca était indisponible),
-rendu à 320, 375, 768, 1280 et 1440 px dans les deux thèmes, parcours clavier, analyse axe et navigation
-hors ligne avec un véritable service worker. Les tests Node calculent les contrastes depuis les
-variables CSS : minimum texte de **5,58:1 en clair** et **6,68:1 en sombre**, contrôles et focus
-au moins 3:1. Les captures et rapports restent hors Git sous `/tmp/spark-interface-captures/`
-(par exemple `320-light.png`, `1280-dark.png`, `modal-320-light.png`, `offline.png`). Ils ne
-remplacent pas des essais sur iPhone physique ni avec un véritable lecteur d’écran.
+Validation de cette refonte : Chromium headless, rendu 390×844 (iPhone) et 1280×900 dans les
+deux thèmes, parcours des appareils, réveils, historique, tokens, planifications, pause, tags,
+export et repli hors ligne réel avec service worker. Axe ne remonte aucune violation sur les
+pages testées. Les captures restent hors Git sous `/tmp/opencode/spark-captures/`. Elles ne
+remplacent pas un essai sur iPhone physique ni avec un lecteur d’écran réel.
 
 Pour reprendre la validation : redémarrer le serveur après toute modification des assets afin
 de recalculer le hash PWA, puis relancer sous Node 22 :

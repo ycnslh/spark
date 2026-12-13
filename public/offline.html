@@ -3,25 +3,38 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#f3f4fb" />
-    <title>Spark — Hors ligne</title>
+    <meta name="theme-color" content="#f5f7f8" />
+    <title>Spark · Hors ligne</title>
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <script src="/js/theme.js"></script>
-    <link rel="stylesheet" href="/style.css" />
+    <script src="/theme-init.js"></script>
+    <link rel="stylesheet" href="/static.css" />
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Aller au contenu</a>
-    <main id="main-content" class="container offline-page" tabindex="-1">
-      <header>
-        <p class="eyebrow">SPARK · WAKE-ON-LAN</p>
-        <h1>Une petite pause réseau.</h1>
-      </header>
-      <section class="section" aria-labelledby="offline-title">
-        <h2 id="offline-title">Vous êtes hors ligne</h2>
-        <p>Impossible de joindre Spark. Vérifiez votre connexion au réseau puis réessayez.</p>
-        <p>Le réveil des appareils et leur statut nécessitent une connexion au serveur.</p>
-        <p class="error-page-back"><a href="/">Réessayer</a></p>
-      </section>
+    <a
+      class="bg-primary text-primary-foreground sr-only rounded-md px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+      href="#main-content"
+      >Aller au contenu</a
+    >
+    <main
+      id="main-content"
+      class="mx-auto flex min-h-svh w-full max-w-md flex-col justify-center gap-4 px-5 py-10"
+      tabindex="-1"
+    >
+      <img src="/icon.svg" width="56" height="56" alt="" class="rounded-xl" />
+      <h1 class="text-3xl font-semibold tracking-tight">Vous êtes hors ligne</h1>
+      <p class="text-muted-foreground">
+        Spark n’a pas pu joindre le serveur. Vérifiez votre connexion au réseau local, puis
+        rechargez la page.
+      </p>
+      <p class="bg-card text-card-foreground rounded-xl border p-4 text-sm">
+        Le réveil d’appareils et la gestion des planifications nécessitent une connexion au serveur
+        Spark.
+      </p>
+      <a
+        class="bg-primary text-primary-foreground hover:bg-primary/80 focus-visible:ring-ring/50 inline-flex h-10 w-fit items-center justify-center rounded-lg px-4 text-sm font-medium focus-visible:ring-3 focus-visible:outline-none"
+        href="/"
+        >Réessayer</a
+      >
     </main>
   </body>
 </html>
