@@ -106,13 +106,13 @@ function themeHarness({ dark = false, saved = null, blocked = false } = {}) {
 test('theme follows the system before DOM ready, syncs theme-color and follows system changes', () => {
   const t = themeHarness({ dark: true });
   assert.equal(t.root.dataset.theme, 'dark');
-  assert.equal(t.meta.content, '#101c23');
+  assert.equal(t.meta.content, '#0c0d17');
   t.handlers.ready();
   assert.equal(t.button['aria-pressed'], 'true');
   t.system.matches = false;
   t.handlers.system();
   assert.equal(t.root.dataset.theme, 'light');
-  assert.equal(t.meta.content, '#f5f7f8');
+  assert.equal(t.meta.content, '#f3f4fb');
 });
 
 test('manual theme survives reload and ignores later system changes', () => {
