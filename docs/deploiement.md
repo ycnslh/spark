@@ -13,13 +13,24 @@ Le workflow `Deploy Pixel` n'a **que** `workflow_dispatch` : rien ne se déploie
 
 ## Secrets et variables GitHub
 
-| Nom                             | Type     | Rôle                                                         |
-| ------------------------------- | -------- | ------------------------------------------------------------ |
-| `AUTH_USER`, `AUTH_PASS`        | secret   | Basic Auth (le déploiement échoue s'ils sont vides)          |
-| `TRUST_PROXY`                   | variable | défaut `172.16.0.0/12` (réseaux Docker où se trouve Traefik) |
-| `SCHEDULER_TZ`, `WOL_BROADCAST` | variable | défauts `Europe/Paris` / vide (détection automatique)        |
+| Nom                             | Type     | Rôle                                                                                   |
+| ------------------------------- | -------- | -------------------------------------------------------------------------------------- |
+| `SPARK_AUTH`                    | variable | `off` : déploie sans authentification ; autre valeur ou absente : auth active (défaut) |
+| `AUTH_USER`, `AUTH_PASS`        | secret   | Basic Auth (requis, sauf si `SPARK_AUTH=off`)                                          |
+| `TRUST_PROXY`                   | variable | défaut `172.16.0.0/12` (réseaux Docker où se trouve Traefik)                           |
+| `SCHEDULER_TZ`, `WOL_BROADCAST` | variable | défauts `Europe/Paris` / vide (détection automatique)                                  |
 
 Changer le mot de passe : `gh secret set AUTH_PASS -R ycnslh/spark` (saisie masquée ou `--body` depuis un générateur), puis relancer le workflow. Les liens `/wake/<nom>?token=…` ne dépendent pas de ce mot de passe.
+
+### Activer / désactiver l'authentification
+
+```bash
+gh variable set SPARK_AUTH --body off -R ycnslh/spark   # sans auth (LAN/tailnet seulement)
+gh variable delete SPARK_AUTH -R ycnslh/spark           # réactive l'auth (ou --body on)
+gh workflow run deploy-pixel.yml --ref main -R ycnslh/spark
+```
+
+Les secrets `AUTH_USER` / `AUTH_PASS` sont conservés et réutilisés à la réactivation. Sans auth, tout appareil du LAN ou du tailnet peut réveiller les machines.
 
 ## Données
 
