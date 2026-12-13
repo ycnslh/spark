@@ -60,7 +60,8 @@ spark/
 │   ├── index.html                  # entrée Vite
 │   └── src/                        # App.tsx, composants shadcn, hooks, API typée
 ├── public/
-│   ├── icon.svg, manifest.webmanifest, offline.html
+│   ├── icon.svg, favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png
+│   ├── manifest.webmanifest, offline.html
 │   ├── sw.js, theme-init.js
 ├── dist/                           # build (généré, non commité)
 ├── scripts/migrate-csv-to-sqlite.js
@@ -138,6 +139,7 @@ Quand l'utilisateur pose des questions :
 - La migration SQLite version 2 crée `wake_tokens` : `id`, `device_id` (FK `devices` avec `ON DELETE CASCADE`), `label`, `token_hash` (SHA-256 hex unique), `created_at`, `last_used_at`, `revoked_at`. `foreign_keys` reste activé ; le backfill des IP version 1 ne se répète pas.
 - `tokenStore.js` génère 32 octets via `crypto.randomBytes(32).toString('base64url')` ; seul le hash persiste. Les tokens ne font pas partie des exports JSON et sont supprimés avec l'appareil. Ne jamais journaliser un token ou une URL complète contenant une query string.
 - L'ordre des middlewares est important : `/health` public, limiteur d'échecs d'auth, reconnaissance du token sur le seul GET `/wake/:deviceId`, puis Basic Auth (sauf identité token validée). Un token ne donne accès à aucune autre route ; HEAD ne bénéficie pas du contournement. 401 identique pour token invalide, révoqué ou d'un autre appareil.
+- Le limiteur d'échecs d'auth ne s'incrémente que dans `challenge()` (401 Basic Auth ou token) : 404, 400 de validation, 403 d'origine et requêtes réussies ne comptent pas. Ne pas revenir à `skipSuccessfulRequests` seul, qui compte tout statut ≥ 400 et peut être atteint par des rafales parallèles avant décrément. Les icônes servies par `public/` (`favicon.ico`, `apple-touch-icon.png`, PNG 192/512) évitent les 404 que navigateurs et iOS demandent à chaque chargement.
 - Le limiteur de réveil s'applique aux tokens ; `last_used_at` est mis à jour pour un réveil autorisé et l'historique contient `triggered_by=token:<label ou id>`, y compris si l'envoi UDP échoue.
 - L'exception User-Agent `Shortcuts` a été supprimée de `sameOrigin` : sans token, même les raccourcis doivent fournir une origine valide et Basic Auth si activée. Les écritures de gestion des tokens conservent les gardes existantes.
 - Le logger masque les query strings, y compris dans les erreurs, ainsi que les champs sensibles. Helmet conserve `Referrer-Policy: no-referrer` et la CSP existante. HTTPS est recommandé et les logs du reverse proxy sont à configurer séparément.
