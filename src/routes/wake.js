@@ -61,7 +61,7 @@ router.get(
       const page = renderPage({
         title: 'Réveil envoyé',
         body: `<h1 class="text-3xl font-semibold tracking-tight">Succès</h1>
-        <p class="text-base text-emerald-700 dark:text-emerald-400">Signal de réveil envoyé !</p>
+        <p class="inline-flex w-fit items-center gap-2 rounded-full bg-accent px-3 py-1 text-sm font-medium text-accent-foreground">Signal de réveil envoyé</p>
         <div class="grid gap-2 rounded-xl border bg-card p-4 text-card-foreground shadow-sm">
           <p><strong>Appareil :</strong> ${escapeHtml(device.name)}</p>
           <p><strong>Adresse MAC :</strong> ${escapeHtml(device.mac)}</p>

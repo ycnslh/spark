@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Spark">
+  <rect x="1" y="1" width="126" height="126" rx="26" fill="#050b10" stroke="#1b3741" stroke-width="2"/>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M22 48h27l13-13h41" stroke="#23e4fa" stroke-width="8"/>
+    <path d="M22 88h38l13-13h24" stroke="#23e4fa" stroke-width="8"/>
+    <path d="M22 68h32l13-13h21" stroke="#23e4fa" stroke-width="8"/>
+    <path d="M76 55h12" stroke="#ffba4c" stroke-width="8"/>
+  </g>
+  <rect x="88" y="48" width="14" height="14" fill="#ffba4c"/>
+</svg>

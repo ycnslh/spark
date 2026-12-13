@@ -273,18 +273,22 @@ export default function App() {
   return (
     <div className="bg-background min-h-svh">
       <header className="bg-background/90 supports-backdrop-filter:bg-background/70 sticky top-0 z-40 border-b backdrop-blur">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center justify-between gap-2">
-            <a href="/" className="flex items-center gap-2 rounded-md">
-              <img src="/icon.svg" width={36} height={36} alt="" className="rounded-lg" />
-              <span className="text-lg font-semibold tracking-tight">Spark</span>
-              <span className="text-muted-foreground hidden text-xs sm:inline">Wake-on-LAN</span>
-            </a>
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1 px-4 py-3 sm:grid-cols-[auto_1fr_auto]">
+          <a href="/" className="col-start-1 row-start-1 flex items-center gap-2.5 rounded-md">
+            <img src="/favicon.svg" width={34} height={34} alt="" className="size-[34px]" />
+            <span className="flex flex-col leading-none">
+              <span className="text-lg font-bold tracking-tight italic">Spark</span>
+              <span className="text-muted-foreground mt-1 hidden text-[10px] font-medium tracking-[0.22em] uppercase sm:inline">
+                Network wake systems
+              </span>
+            </span>
+          </a>
+          <div className="col-start-2 row-start-1 sm:col-start-3">
             <ThemeToggle />
           </div>
           <nav
             aria-label="Navigation principale"
-            className="-mx-2 flex gap-0.5 overflow-x-auto sm:gap-1"
+            className="text-muted-foreground col-span-2 row-start-2 grid grid-cols-2 gap-x-2 gap-y-0.5 text-sm sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:flex sm:justify-end sm:gap-1"
           >
             {[
               ['#appareils', 'Appareils'],
@@ -295,7 +299,7 @@ export default function App() {
               <a
                 key={href}
                 href={href}
-                className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:outline-none"
+                className="hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 rounded-md px-2.5 py-1.5 font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:outline-none"
               >
                 {label}
               </a>
@@ -305,19 +309,18 @@ export default function App() {
       </header>
 
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 pb-16">
-        <section className="py-8 sm:py-12" aria-labelledby="hero-heading">
-          <p className="text-primary text-xs font-medium tracking-widest uppercase">
-            Votre réseau, à portée de main
+        <section className="py-6 sm:py-10" aria-labelledby="hero-heading">
+          <p className="text-primary text-[11px] font-semibold tracking-[0.28em] uppercase">
+            Network wake systems
           </p>
           <h1
             id="hero-heading"
-            className="mt-2 max-w-2xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl"
+            className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-5xl"
           >
-            Un réveil. Et c’est parti.
+            Réveillez votre réseau.
           </h1>
-          <p className="text-muted-foreground mt-3 max-w-xl text-base">
-            Retrouvez vos appareils et réveillez-les en un geste, depuis votre téléphone ou votre
-            ordinateur.
+          <p className="text-muted-foreground mt-2 max-w-xl text-sm sm:mt-3 sm:text-base">
+            Wake-on-LAN, planifications et état des appareils, depuis un seul écran.
           </p>
           <p
             role="status"
@@ -328,15 +331,15 @@ export default function App() {
               aria-hidden="true"
               className={`size-2 rounded-full ${
                 connection === 'live'
-                  ? 'bg-emerald-500'
+                  ? 'bg-primary'
                   : connection === 'offline'
-                    ? 'bg-red-500'
-                    : 'bg-amber-500'
+                    ? 'bg-destructive'
+                    : 'bg-wake animate-pulse motion-reduce:animate-none'
               }`}
             />
             {CONNECTION_LABELS[connection]}
           </p>
-          <dl className="mt-6 grid max-w-lg grid-cols-3 gap-3">
+          <dl className="mt-5 grid max-w-lg grid-cols-3 gap-2 sm:mt-6 sm:gap-3">
             <Stat
               icon={<ServerIcon aria-hidden="true" />}
               label="Appareils"
@@ -480,8 +483,8 @@ export default function App() {
 
         <footer className="text-muted-foreground mt-16 flex flex-col gap-2 border-t pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-center gap-2">
-            <ZapIcon aria-hidden="true" className="text-primary size-4" />
-            Spark · Un peu d’énergie pour votre réseau.
+            <ZapIcon aria-hidden="true" className="text-wake size-4" />
+            Spark · Network wake systems.
           </p>
           <a href="#main-content" className="hover:text-foreground underline underline-offset-4">
             Retour en haut
@@ -571,12 +574,12 @@ export default function App() {
 
 function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: number }) {
   return (
-    <div className="bg-card rounded-xl border p-3">
+    <div className="bg-card rounded-xl border p-2.5 sm:p-3">
       <dt className="text-muted-foreground flex items-center gap-1.5 text-xs">
         {icon}
         {label}
       </dt>
-      <dd className="mt-1 text-xl font-semibold">{value}</dd>
+      <dd className="mt-1 text-lg font-semibold sm:text-xl">{value}</dd>
     </div>
   );
 }

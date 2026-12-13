@@ -19,10 +19,10 @@ function renderPage({ title, status = 200, bodyClass = '', body }) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f7f8">
+  <meta name="theme-color" content="#050b10">
   <title>${escapeHtml(title)}</title>
   <script src="/theme-init.js"></script>
-  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/static.css">
 </head>
 <body class="${escapeHtml(bodyClass)}">

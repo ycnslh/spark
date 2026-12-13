@@ -72,7 +72,12 @@ export function DeviceCard({
   const statusText =
     status === true ? 'En ligne' : status === false ? 'Hors ligne' : 'État inconnu';
   const dotClass =
-    status === true ? 'bg-emerald-500' : status === false ? 'bg-red-500' : 'bg-muted-foreground/60';
+    status === true
+      ? 'bg-primary ring-primary/25 ring-2'
+      : status === false
+        ? 'bg-muted-foreground'
+        : 'bg-muted-foreground/50';
+  const wakeActive = wakeState === 'sending' || wakeState === 'sent' || wakeState === 'confirmed';
 
   async function refreshStatus() {
     setRefreshing(true);
@@ -132,13 +137,29 @@ export function DeviceCard({
           role="status"
           aria-live="polite"
           aria-atomic="true"
-          className="text-muted-foreground min-h-5 text-xs"
+          className={`flex min-h-5 items-center gap-2 text-xs ${
+            wakeState === 'failed'
+              ? 'text-destructive'
+              : wakeActive
+                ? 'text-wake'
+                : 'text-muted-foreground'
+          }`}
         >
-          {wakeState
-            ? wakeState === 'sent' && !hasHost
-              ? 'Réveil envoyé — aucune adresse de confirmation configurée.'
-              : WAKE_LABELS[wakeState]
-            : ''}
+          {wakeActive && (
+            <span aria-hidden="true" className="relative flex size-2 shrink-0">
+              {wakeState === 'sending' && (
+                <span className="bg-wake/60 absolute inline-flex size-full animate-ping rounded-full motion-reduce:hidden" />
+              )}
+              <span className="bg-wake relative inline-flex size-2 rounded-full" />
+            </span>
+          )}
+          <span>
+            {wakeState
+              ? wakeState === 'sent' && !hasHost
+                ? 'Réveil envoyé — aucune adresse de confirmation configurée.'
+                : WAKE_LABELS[wakeState]
+              : ''}
+          </span>
         </p>
       </CardContent>
 
@@ -146,6 +167,7 @@ export function DeviceCard({
         <Button
           type="button"
           size="lg"
+          variant="wake"
           className="w-full"
           onClick={() => onWake(device)}
           disabled={wakeState === 'sending'}
@@ -248,7 +270,7 @@ function HistoryList({ deviceId }: { deviceId: number }) {
               {entry.success ? (
                 <CheckCircle2Icon
                   aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                  className="text-primary mt-0.5 size-4 shrink-0"
                 />
               ) : (
                 <XCircleIcon

@@ -6,12 +6,16 @@ const distDir = path.resolve(__dirname, '../dist');
 const STATIC_ASSETS = [
   '/offline.html',
   '/manifest.webmanifest',
-  '/icon.svg',
+  '/favicon.svg',
   '/favicon.ico',
   '/apple-touch-icon.png',
   '/icon-192.png',
   '/icon-512.png',
+  '/icon-maskable-512.png',
+  '/splash-1170x2532.png',
+  '/splash-1290x2796.png',
   '/static.css',
+  '/files/geist-latin-wght-normal.woff2',
   '/theme-init.js',
 ];
 

@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-const THEME_COLORS = { light: '#f5f7f8', dark: '#101c23' } as const;
+const THEME_COLORS = { light: '#f1f8fb', dark: '#050b10' } as const;
 
 export function ThemeToggle() {
   const { theme = 'system', setTheme, resolvedTheme } = useTheme();

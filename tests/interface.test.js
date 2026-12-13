@@ -85,12 +85,12 @@ test('the theme is applied before paint and follows the system by default', () =
   assert.deepEqual(harness({ dark: true }), {
     dark: true,
     colorScheme: 'dark',
-    meta: '#101c23',
+    meta: '#050b10',
   });
   assert.deepEqual(harness({ saved: 'light', dark: true }), {
     dark: false,
     colorScheme: 'light',
-    meta: '#f5f7f8',
+    meta: '#f1f8fb',
   });
   assert.equal(harness({ saved: 'dark' }).dark, true);
   assert.equal(harness({ saved: 'system', dark: true }).dark, true);

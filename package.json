@@ -13,7 +13,7 @@
     "format:check": "prettier --check .",
     "dev": "vite",
     "dev:server": "node src/server.js",
-    "build": "tsc -b && vite build && tailwindcss -i web/src/static.css -o dist/static.css --minify && node scripts/build-precache.js",
+    "build": "tsc -b && vite build && tailwindcss -i web/src/static.css -o dist/static.css --minify && node scripts/copy-static-fonts.js && node scripts/build-precache.js",
     "pretest": "npm run build",
     "typecheck": "tsc -b"
   },

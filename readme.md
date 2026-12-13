@@ -188,7 +188,7 @@ spark/
 ├── web/                       # front React + TypeScript + Tailwind + shadcn/ui
 │   ├── index.html             # entrée Vite
 │   └── src/                   # App, composants shadcn, hooks, API typée
-├── public/                    # PWA: icon.svg + PNG 192/512, favicon.ico, apple-touch-icon.png, manifest, offline.html, sw.js, theme-init.js
+├── public/                    # PWA: favicon.svg/.ico, PNG 192/512 + maskable, apple-touch-icon, splash iOS, manifest, offline.html, sw.js, theme-init.js
 ├── dist/                      # build Vite (index, assets hachés, static.css, sw.js)
 ├── scripts/
 │   ├── migrate-csv-to-sqlite.js
@@ -226,7 +226,7 @@ ESLint 10.14 utilise `eslint.config.js` : règles recommandées et règles du pr
 
 `GET /sw.js` est servi par Express avant les fichiers statiques, sous la même authentification et CSP (`script-src 'self'`). Il porte `Cache-Control: no-cache`. Après le build Vite, `scripts/build-precache.js` écrit `dist/precache-manifest.json` avec les assets hachés et les fichiers PWA ; au démarrage, le serveur calcule un SHA-256 tronqué à 16 caractères à partir du worker et de ces fichiers. Aucun numéro de cache n'est à maintenir à la main. Redémarre Spark après une modification des assets.
 
-Le précache couvre `offline.html`, `static.css`, `theme-init.js`, les icônes (`icon.svg`, `favicon.ico`, `apple-touch-icon.png`, PNG 192/512), le manifest, les polices et tous les assets `dist/assets/`. Les assets utilisent stale-while-revalidate : réponse du cache puis mise à jour en arrière-plan. Les navigations passent d'abord par le réseau et affichent `offline.html` si le réseau échoue ; aucune page authentifiée (`/` et `index.html` compris) n'est enregistrée. `/api/` (dont SSE), `/wake/` et `/health` contournent entièrement le worker. Les réponses non réussies ou redirigées, les autres origines et les URL d'assets avec query string ne sont jamais mises en cache. À l'activation, les anciens caches `spark-*` sont supprimés.
+Le précache couvre `offline.html`, `static.css`, `theme-init.js`, les icônes (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, PNG 192/512 + maskable), les écrans de lancement iOS, le manifest, les polices et tous les assets `dist/assets/`. Les assets utilisent stale-while-revalidate : réponse du cache puis mise à jour en arrière-plan. Les navigations passent d'abord par le réseau et affichent `offline.html` si le réseau échoue ; aucune page authentifiée (`/` et `index.html` compris) n'est enregistrée. `/api/` (dont SSE), `/wake/` et `/health` contournent entièrement le worker. Les réponses non réussies ou redirigées, les autres origines et les URL d'assets avec query string ne sont jamais mises en cache. À l'activation, les anciens caches `spark-*` sont supprimés.
 
 La page hors ligne est en français, utilise Tailwind compilé dans `static.css` et ne contient aucun script inline. Le serveur doit avoir été visité en ligne pour installer ce cache ; la gestion et le réveil des appareils nécessitent le réseau. Les mises à jour du worker suivent le cycle du navigateur ; HTTPS (ou localhost) est nécessaire à son enregistrement.
 
