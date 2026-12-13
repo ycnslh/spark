@@ -18,11 +18,15 @@ services:
       # Le dossier ./data est créé sur l'hôte au premier démarrage.
       - ./data:/app/data
     environment:
-      - PORT=8085
+      - PORT=${PORT:-8085}
       - LOG_LEVEL=info
       - AUTH_USER=${AUTH_USER:-}
       - AUTH_PASS=${AUTH_PASS:-}
-      - WAKE_RATE_LIMIT=10
+      - WAKE_RATE_LIMIT=${WAKE_RATE_LIMIT:-10}
+      - TRUST_PROXY=${TRUST_PROXY:-0}
+      - REQUIRE_AUTH=${REQUIRE_AUTH:-false}
+      - SCHEDULER_TZ=${SCHEDULER_TZ:-}
+      - WOL_BROADCAST=${WOL_BROADCAST:-}
     logging:
       driver: json-file
       options:

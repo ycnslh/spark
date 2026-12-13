@@ -321,3 +321,8 @@ La production conserve ses logs JSON sans dépendre de pino-pretty. Un test ouvr
 utilise et ferme SQLite dans dix processus courts de développement, puis vérifie
 la sortie et le masquage des secrets. Le scénario deviceStore a aussi passé
 30 répétitions après correction, sans modifier ses assertions ni désactiver les logs.
+
+## Déploiement pixel (décembre 2026)
+
+- `.github/workflows/deploy-pixel.yml` : `workflow_dispatch` uniquement (dépôt public + runner auto-hébergé `pixel-spark` : ne jamais ajouter push/pull_request). Détails dans `docs/deploiement.md`. Données dans le volume `spark-data` via `deploy/compose.pixel.yml`.
+- `config.trustProxy` : un entier strict est un nombre de sauts, sinon la chaîne est passée à Express (CIDR, liste, `loopback`). Ne pas revenir à `parseInt` (« 172.16.0.0/12 » → 172). `REQUIRE_AUTH=true` impose les identifiants au démarrage. Tests : `tests/proxyConfig.test.js`.
