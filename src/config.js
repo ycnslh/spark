@@ -4,6 +4,20 @@ const rootDir = path.resolve(__dirname, '..');
 const wolRepeatDelayMs = Number(process.env.WOL_REPEAT_DELAY_MS ?? 2000);
 const sseMaxClients = Number(process.env.SSE_MAX_CLIENTS ?? 20);
 
+// Entier strict => nombre de sauts ; sinon valeur Express telle quelle (loopback, CIDR, liste).
+// parseInt seul transformait « 172.16.0.0/12 » en 172 sauts de confiance.
+function parseTrustProxy(raw) {
+  const value = raw?.trim();
+  if (!value || value === '0' || value === 'false') return 0;
+  if (value === 'true') return true;
+  if (/^\d+$/.test(value)) return parseInt(value, 10);
+  return value;
+}
+
+if (process.env.REQUIRE_AUTH === 'true' && !(process.env.AUTH_USER && process.env.AUTH_PASS)) {
+  throw new Error('REQUIRE_AUTH=true : AUTH_USER et AUTH_PASS doivent être renseignés.');
+}
+
 if (process.env.NODE_ENV === 'production' && process.env.AUTH_PASS === 'changeme') {
   throw new Error('AUTH_PASS=changeme est interdit en production. Configurez un mot de passe sûr.');
 }
@@ -27,9 +41,7 @@ module.exports = {
       Number.isInteger(wolRepeatDelayMs) && wolRepeatDelayMs >= 0 ? wolRepeatDelayMs : 2000,
     port: parseInt(process.env.WOL_PORT, 10) || 9,
   },
-  trustProxy: process.env.TRUST_PROXY
-    ? parseInt(process.env.TRUST_PROXY, 10) || process.env.TRUST_PROXY
-    : 0,
+  trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
   wakeRateLimit: {
     windowMs: 60 * 1000,
     max: parseInt(process.env.WAKE_RATE_LIMIT, 10) || 10,

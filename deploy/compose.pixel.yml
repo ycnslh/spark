@@ -1,0 +1,13 @@
+# Surcharge de docker-compose.yml pour pixel (déploiement manuel).
+# Données dans un volume nommé : le dossier de travail du runner est nettoyé
+# par actions/checkout, un bind ./data y serait détruit.
+name: spark
+
+services:
+  spark:
+    volumes: !override
+      - spark-data:/app/data
+
+volumes:
+  spark-data:
+    name: spark-data

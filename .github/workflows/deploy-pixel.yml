@@ -1,0 +1,72 @@
+name: Deploy Pixel
+
+# Déploiement MANUEL uniquement : `gh workflow run deploy-pixel.yml --ref main`.
+# Aucun déclencheur push / pull_request : ce dépôt est public et le job tourne
+# sur un runner auto-hébergé. workflow_dispatch exige un accès en écriture.
+# Garde-fous complémentaires (voir docs/deploiement.md) : approbation requise
+# pour tous les contributeurs externes, environnement `production` limité à main.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-pixel
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy sur pixel
+    runs-on: [self-hosted, pixel, spark]
+    environment: production
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 20
+    env:
+      COMPOSE_FILES: -f docker-compose.yml -f deploy/compose.pixel.yml
+    steps:
+      - uses: actions/checkout@v7
+
+      # Les secrets passent par l'environnement, jamais par la ligne de commande.
+      - name: Generate .env
+        env:
+          AUTH_USER: ${{ secrets.AUTH_USER }}
+          AUTH_PASS: ${{ secrets.AUTH_PASS }}
+        run: |
+          set -euo pipefail
+          if [ -z "${AUTH_USER}" ] || [ -z "${AUTH_PASS}" ]; then
+            echo "::error::Secrets AUTH_USER / AUTH_PASS absents ou vides"
+            exit 1
+          fi
+          umask 077
+          {
+            echo "AUTH_USER=${AUTH_USER}"
+            echo "AUTH_PASS=${AUTH_PASS}"
+            echo "REQUIRE_AUTH=true"
+            # Traefik joint Spark depuis un réseau Docker (172.16.0.0/12) :
+            # seuls ces proxys sont crus sur X-Forwarded-*, pas les clients du LAN.
+            echo "TRUST_PROXY=${{ vars.TRUST_PROXY || '172.16.0.0/12' }}"
+            echo "SCHEDULER_TZ=${{ vars.SCHEDULER_TZ || 'Europe/Paris' }}"
+            echo "WOL_BROADCAST=${{ vars.WOL_BROADCAST }}"
+          } > .env
+          echo "$(grep -cE '^[A-Z_]+=' .env) variables écrites dans .env"
+
+      - name: Build and start
+        run: docker compose $COMPOSE_FILES up -d --build --remove-orphans --wait --wait-timeout 120
+
+      - name: Check health
+        run: |
+          set -euo pipefail
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8085/health)
+          test "$code" = "200" || { echo "::error::/health a répondu $code"; exit 1; }
+          # Sans identifiants, l'API doit refuser (authentification active).
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8085/api/devices)
+          test "$code" = "401" || { echo "::error::auth inactive (/api/devices -> $code)"; exit 1; }
+
+      - name: Show status
+        if: always()
+        run: docker compose $COMPOSE_FILES ps
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose $COMPOSE_FILES logs --tail 40 --no-color

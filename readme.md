@@ -45,7 +45,8 @@ Toutes les options sont dans [.env.example](.env.example) :
 | `LOG_LEVEL`           | `info`    | `debug` / `info` / `warn` / `error`                               |
 | `AUTH_USER`           | (vide)    | Utilisateur Basic Auth — si vide, auth désactivée                 |
 | `AUTH_PASS`           | (vide)    | Mot de passe Basic Auth                                           |
-| `TRUST_PROXY`         | `0`       | Proxies de confiance pour les en-têtes transmis                   |
+| `TRUST_PROXY`         | `0`       | Proxies de confiance : entier, `loopback`, plage CIDR ou liste    |
+| `REQUIRE_AUTH`        | `false`   | `true` refuse de démarrer sans `AUTH_USER` et `AUTH_PASS`         |
 | `SCHEDULER_ENABLED`   | `true`    | `false` désactive les réveils planifiés (API toujours disponible) |
 | `SCHEDULER_TZ`        | (système) | Fuseau IANA des planifications, par exemple `Europe/Paris`        |
 | `SSE_MAX_CLIENTS`     | `20`      | Connexions SSE simultanées (entier strictement positif)           |
@@ -62,6 +63,8 @@ Par défaut, Spark envoie le paquet magique aux broadcasts dirigés de chaque in
 Un broadcast IPv4 renseigné dans les options avancées d'un appareil remplace ces réglages globaux pour cet appareil uniquement, y compris pour le second envoi.
 
 Le premier envoi réussit dès lors qu'au moins une cible accepte l'envoi UDP ; cela ne garantit pas que l'appareil s'est réveillé. Après ce premier envoi, Spark programme un second envoi après `WOL_REPEAT_DELAY_MS`, sans retarder la réponse HTTP ni la faire échouer. Ses résultats et les erreurs par cible sont journalisés au niveau `debug`. Utilise `WOL_REPEAT_DELAY_MS=0` pour désactiver cette répétition.
+
+Déploiement manuel sur pixel (workflow GitHub Actions, Traefik, secrets) : voir [docs/deploiement.md](docs/deploiement.md).
 
 ## Reverse proxy HTTPS
 
