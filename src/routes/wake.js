@@ -45,7 +45,7 @@ router.get(
       const page = renderPage({
         title: 'Erreur',
         status: 404,
-        body: `<h1>Erreur</h1><p class="err">Appareil "${escapeHtml(req.params.deviceId)}" non trouvé</p>`,
+        body: `<h1 class="text-3xl font-semibold tracking-tight">Erreur</h1><p class="text-destructive">Appareil "${escapeHtml(req.params.deviceId)}" non trouvé</p>`,
       });
       return res.status(page.status).send(page.html);
     }
@@ -60,9 +60,9 @@ router.get(
       await performWake(device, triggeredBy);
       const page = renderPage({
         title: 'Réveil envoyé',
-        body: `<h1>Succès</h1>
-        <p class="ok">Signal de réveil envoyé !</p>
-        <div class="card">
+        body: `<h1 class="text-3xl font-semibold tracking-tight">Succès</h1>
+        <p class="text-base text-emerald-700 dark:text-emerald-400">Signal de réveil envoyé !</p>
+        <div class="grid gap-2 rounded-xl border bg-card p-4 text-card-foreground shadow-sm">
           <p><strong>Appareil :</strong> ${escapeHtml(device.name)}</p>
           <p><strong>Adresse MAC :</strong> ${escapeHtml(device.mac)}</p>
         </div>`,
@@ -73,7 +73,7 @@ router.get(
       const page = renderPage({
         title: 'Erreur',
         status: 500,
-        body: `<h1>Erreur</h1><p class="err">${escapeHtml(err.message)}</p>`,
+        body: `<h1 class="text-3xl font-semibold tracking-tight">Erreur</h1><p class="text-destructive">${escapeHtml(err.message)}</p>`,
       });
       res.status(page.status).send(page.html);
     }

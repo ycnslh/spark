@@ -19,17 +19,19 @@ function renderPage({ title, status = 200, bodyClass = '', body }) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#f3f4fb">
+  <meta name="theme-color" content="#f5f7f8">
   <title>${escapeHtml(title)}</title>
-  <script src="/js/theme.js"></script>
-  <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/wake-page.css">
+  <script src="/theme-init.js"></script>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="stylesheet" href="/static.css">
 </head>
 <body class="${escapeHtml(bodyClass)}">
-<a class="skip-link" href="#main-content">Aller au contenu</a>
-<main id="main-content" class="container wake-page" tabindex="-1">
+<a class="sr-only rounded-md bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50" href="#main-content">Aller au contenu</a>
+<main id="main-content" class="mx-auto flex min-h-svh w-full max-w-xl flex-col justify-center gap-6 px-5 py-10" tabindex="-1">
+<div class="grid gap-4">
 ${body}
-<p class="back-link"><a href="/">Retour aux appareils</a></p>
+</div>
+<a class="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground" href="/">Retour aux appareils</a>
 </main>
 </body>
 </html>`,

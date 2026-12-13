@@ -24,7 +24,7 @@ test('wake result pages share the accessible, themed local shell', () => {
   assert.match(html, /href="#main-content"/);
   assert.match(html, /<main id="main-content"/);
   assert.match(html, /<title>&lt;script&gt;<\/title>/);
-  assert.match(html, /src="\/js\/theme.js"/);
-  assert.match(html, /href="\/style.css"/);
+  assert.match(html, /src="\/theme-init.js"/);
+  assert.match(html, /href="\/static.css"/);
   assert.doesNotMatch(html, /<script(?![^>]*src=)|\sstyle=|\son\w+=/i);
 });

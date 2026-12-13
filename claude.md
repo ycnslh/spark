@@ -18,7 +18,7 @@ Ce projet est à but d'apprentissage. L'utilisateur souhaite comprendre et maît
 | **Express 5.3**                 | `src/server.js`, `src/routes/`                      | Framework web et API REST                  |
 | **better-sqlite3**              | `src/services/db.js`, `src/services/deviceStore.js` | Base SQLite synchrone                      |
 | **Helmet + express-rate-limit** | `src/middleware/`                                   | Sécurité (CSP, rate limiting)              |
-| **Vanilla JS modulaire**        | `public/js/`                                        | Frontend SPA (ES modules)                  |
+| **React + Vite + shadcn/ui**    | `web/`, `dist/`                                     | Frontend buildé, Tailwind + Radix          |
 | **PWA**                         | `public/manifest.webmanifest`, `public/sw.js`       | Installable, page de repli hors ligne      |
 | **Docker multi-stage**          | `Dockerfile`, `docker-compose.yml`                  | Build léger, user non-root, healthcheck    |
 
@@ -56,11 +56,15 @@ spark/
 │   │   └── pinger.js               # ICMP + TCP probe
 │   └── utils/
 │       ├── logger.js, mac.js, html.js
+├── web/
+│   ├── index.html                  # entrée Vite
+│   └── src/                        # App.tsx, composants shadcn, hooks, API typée
 ├── public/
-│   ├── index.html, style.css, icon.svg
-│   ├── manifest.webmanifest, sw.js
-│   └── js/{api,ui,app}.js
+│   ├── icon.svg, manifest.webmanifest, offline.html
+│   ├── sw.js, theme-init.js
+├── dist/                           # build (généré, non commité)
 ├── scripts/migrate-csv-to-sqlite.js
+├── scripts/build-precache.js
 ├── tests/                          # node --test
 ├── data/spark.db                   # Volume Docker
 ├── Dockerfile, docker-compose.yml
@@ -70,7 +74,7 @@ spark/
 ## Points d'entrée principaux
 
 - **Backend** : `src/server.js` — démarre sur `PORT` (défaut 3000, 8085 en Docker)
-- **Frontend** : `public/index.html` + `public/js/app.js`
+- **Frontend** : `web/src/App.tsx` (build Vite servi depuis `dist/`)
 - **API endpoints** :
   - `GET /api/devices` — Liste
   - `POST /api/devices` — Ajout (body : `{ name, mac, description?, host?, ip?, broadcast?, probe_port? }`)
@@ -106,8 +110,8 @@ docker-compose logs -f spark
 ## Style de code
 
 - **Backend** : CommonJS (`require`/`module.exports`)
-- **Frontend** : ES modules (`import`/`export`), pas de framework
-- **CSS** : variables CSS, Flexbox, Grid (pas de Tailwind/SCSS)
+- **Frontend** : React 19 + TypeScript, build Vite, composants shadcn/ui uniquement
+- **CSS** : Tailwind CSS 4 + tokens shadcn (`web/src/theme.css`), aucun CSS ad hoc
 - **Logs** : format `[ISO timestamp] [LEVEL] message {meta}` sur stdout (Docker capture et fait la rotation)
 - **Tests** : `node --test` natif + `supertest` (pas de Jest)
 
@@ -147,9 +151,9 @@ Quand l'utilisateur pose des questions :
 ## Maintenance et durcissement (lot 6)
 
 - Utiliser une version prise en charge (Node.js 22, 24 ou 26) avec les outils de compilation natifs. Pour sélectionner Node 22 comme référence, `npx --yes --package=node@22 --call "npm test"` (idem lint, format:check, audit). `better-sqlite3` est natif et doit correspondre à cette version.
-- ESLint 10.14 : `eslint.config.js` (flat CommonJS), `@eslint/js` recommended, mêmes règles explicites qu'avant, globals Node pour backend/scripts/tests, navigateur pour modules frontend, service worker pour `public/sw.js`. Ne plus recréer `.eslintrc.json` ni `.eslintignore` ; les exclusions sont intégrées. Le worker fait désormais partie du lint.
+- ESLint 10.14 : `eslint.config.js` (flat CommonJS), `@eslint/js` recommended + typescript-eslint, globals Node pour backend/scripts/tests, navigateur pour `web/src`, service worker pour `public/sw.js`. `npm run lint` exécute aussi `tsc -b`. Ne plus recréer `.eslintrc.json` ni `.eslintignore` ; les exclusions `dist`/`data`/`coverage` sont intégrées. Le worker fait partie du lint.
 - Dependabot : `.github/dependabot.yml`, npm/github-actions/docker hebdomadaires, groupes minor/patch, 3 PR maximum par écosystème, montées majeures ignorées (à traiter à la main). La CI vérifie l'audit de production au seuil high ; lancer aussi l'audit complet pour les outils dev. Ne pas utiliser `npm audit fix --force` sans examiner les ruptures.
-- `src/routes/serviceWorker.js` expose une fabrique de handler appelée au chargement du serveur : lit `sw.js` et les seuls assets de `PRECACHE_ASSETS`, calcule SHA-256 tronqué à 16 caractères, remplace les marqueurs et sert un snapshot stable avec `Cache-Control: no-cache`. La route `/sw.js` précède `express.static`, après Basic Auth et sous Helmet. Ajouter chaque nouvel asset précaché dans cette liste et redémarrer après modification du contenu.
+- `src/routes/serviceWorker.js` expose une fabrique de handler appelée au chargement du serveur : lit `dist/sw.js` et `dist/precache-manifest.json` (généré par `scripts/build-precache.js` après Vite), calcule SHA-256 tronqué à 16 caractères, remplace les marqueurs et sert un snapshot stable avec `Cache-Control: no-cache`. La route `/sw.js` précède `express.static`, après Basic Auth et sous Helmet. Redémarrer après un nouveau build (assets hachés).
 - SW : précache `offline.html` et assets statiques seulement, jamais `/` ni `index.html`. Assets en stale-while-revalidate ; navigations réseau d'abord puis page hors ligne en cas d'échec réseau, sans persistance du HTML. Aucune interception de `/api/`, `/wake/`, `/health`, des écritures, des autres origines ou fichiers inconnus. Ne jamais stocker de réponse non-ok ou redirigée, ni d'asset avec query string. Purger uniquement les anciens caches `spark-*` à l'activation. Page hors ligne française sans script/style inline, CSS existant ; réveils et gestion restent dépendants du réseau.
 - Tests `tests/serviceWorker.test.js` : route réelle (auth, CSP, no-cache), version stable, invalidation pour chaque asset au redémarrage, précache, activation et stratégies via une VM Node et un adaptateur CacheStorage. Ce contrôle ne remplace pas un essai d'installation PWA sur téléphone.
 - Docker : base Node 26 épinglée par version/digest multiarchitecture et installation verrouillée `npm ci --omit=dev`. Compose garde le volume `./data` et le réseau host pour WoL ; `read_only: true`, tmpfs `/tmp`, `cap_drop: ALL`, `cap_add: NET_RAW`, `security_opt: no-new-privileges:true`. Vérifier l'accès en écriture de l'utilisateur non-root au volume et le ping ICMP sur chaque hôte ; repli TCP si ICMP indisponible. Le test du lot 6 utilise exclusivement un conteneur bridge isolé et une base temporaire, jamais `docker compose up`.
@@ -165,8 +169,9 @@ Quand l'utilisateur pose des questions :
 - UI dans les assets existants `index.html`, `js/app.js`, `js/api.js`, `style.css` : liste, formulaire, jours en cases, activation/suppression et pause clavier `role=switch` / `aria-checked`, messages `aria-live`, données utilisateur via `textContent`. La dernière tentative est affichée dans le fuseau navigateur. Rafraîchissement toutes les 30 s. Aucun script inline et aucune modification de CSP. Aucun nouvel asset : les JS/CSS modifiés sont déjà dans `PRECACHE_ASSETS`, donc le hash du lot 6 change automatiquement (test existant pour chaque asset).
 - Tests `scheduleMigration`, `schedules`, `scheduler`, `schedulerLifecycle` : bases uniquement temporaires, horloges et timers injectés, `wolSender` et ping simulés avant chargement du service partagé ; incluent migration/idempotence, CRUD/auth/origine/cascade/plafond, pause, déduplication après réouverture de base, fuseau/jour/minuit et changements d’heure Paris 2026, échecs isolés, historique/SSE et arrêt. Ne jamais tester un vrai paquet WoL sur le LAN. Vérifier Node 22, 24 et 26 ; commande de référence Node 22 : `npx --yes --package=node@22 --call "npm test"`, idem lint/format:check.
 
-## Refonte de l’interface (novembre 2026)
+## Refonte de l’interface (novembre 2026) — historique, remplacée par shadcn/ui
 
+- Cette section décrit l’ancien front vanilla (`public/index.html`, `public/js/`, `style.css`), conservée pour l’historique. Voir « Refonte shadcn/ui (décembre 2026) » pour l’état actuel.
 - Vanilla JS et endpoints inchangés. `style.css` centralise les couleurs et métriques ; accent
   vert, surfaces clair/sombre, typographie système fluide. Grille adaptative, tableaux en cartes
   sous 1024 px, ajout fixe sous 768 px, safe areas et réserves de défilement pour le focus.
@@ -326,3 +331,14 @@ la sortie et le masquage des secrets. Le scénario deviceStore a aussi passé
 
 - `.github/workflows/deploy-pixel.yml` : `workflow_dispatch` uniquement (dépôt public + runner auto-hébergé `pixel-spark` : ne jamais ajouter push/pull_request). Détails dans `docs/deploiement.md`. Données dans le volume `spark-data` via `deploy/compose.pixel.yml`.
 - `config.trustProxy` : un entier strict est un nombre de sauts, sinon la chaîne est passée à Express (CIDR, liste, `loopback`). Ne pas revenir à `parseInt` (« 172.16.0.0/12 » → 172). `REQUIRE_AUTH=true` impose les identifiants au démarrage. Tests : `tests/proxyConfig.test.js`.
+
+## Refonte shadcn/ui (décembre 2026)
+
+- Le frontend est un projet Vite dans `web/` (entrée `web/index.html`, code `web/src/`). `npm run build` exécute `tsc -b`, `vite build` (sortie `dist/`), Tailwind CLI pour `dist/static.css` puis `scripts/build-precache.js`. Express sert `dist/` (`config.publicDir`) avec la même CSP. Le Dockerfile a un stage `build` (npm ci complet + build) et ne copie que `dist/` dans le runtime.
+- Composants : uniquement shadcn/ui générés dans `web/src/components/ui` (style `radix-nova`, primitives `radix-ui`), Tailwind 4 et `web/src/theme.css`. Ne pas ajouter MUI/Chakra/DaisyUI/Bootstrap ni de CSS maison : les styles passent par les tokens shadcn et les classes utilitaires. `cn` remplace clsx/tailwind-merge dans cette version de shadcn.
+- Thème : `next-themes` (clé `spark-theme`, attribut `class`) + `public/theme-init.js` bloquant avant le CSS pour éviter le flash. Le menu propose Système/Clair/Sombre. `theme-init.js` est aussi utilisé par `offline.html` et `src/utils/html.js`.
+- PWA : `public/sw.js` est copié dans `dist/` ; le précache est calculé depuis `precache-manifest.json` (assets hachés, polices, `static.css`, `theme-init.js`, offline, manifest, icône). `web/src/main.tsx` enregistre `/sw.js`. Ne jamais précacher `/` ni `index.html` ; navigations réseau d'abord puis `offline.html`.
+- Pages serveur (`/wake/:id` et offline) : markup Tailwind dans `src/routes/wake.js`, `src/utils/html.js` et `public/offline.html`, compilé à part dans `static.css` (source `web/src/static.css`). Elles ne chargent que `/static.css` et `/theme-init.js`.
+- **CSP `style-src 'self'` et bibliothèques** : Sonner injecte un `<style>` et a été remplacé par un Toaster Radix maison (`web/src/components/ui/toast.tsx`). `next-themes` ne doit pas utiliser `disableTransitionOnChange` (il injecte un `<style>`). `react-remove-scroll` (dialogues/menus Radix) injecte aussi un `<style>` : l'alias Vite `react-style-singleton` pointe vers `web/src/lib/no-injected-styles.js`, et les styles de verrouillage de défilement sont fournis statiquement dans `theme.css`. Tester les violations CSP avec `securitypolicyviolation` après chaque montée de Radix/next-themes.
+- Tests : `tests/interface.test.js` et `tests/serviceWorker.test.js` ciblent `dist/` (le `pretest` construit). Ils vérifient le shell sans inline, le manifeste de précache, le thème avant paint, les tokens Tailwind et les stratégies du worker. `tests/html.test.js` vérifie `/static.css` et `/theme-init.js`. Les tests d'API restent inchangés.
+- Validation visuelle : Chromium headless + Playwright et axe installés hors projet (`/tmp/opencode/pw`), captures 1280×900 et 390×844, thèmes clair/sombre, parcours complet et repli hors ligne réel. Aucun réveil réel : `WOL_BROADCAST=127.0.0.1`, `WOL_REPEAT_DELAY_MS=0`, `SCHEDULER_ENABLED=false`, base `/tmp`.

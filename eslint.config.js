@@ -1,8 +1,9 @@
 const js = require('@eslint/js');
 const globals = require('globals');
+const tseslint = require('typescript-eslint');
 
 module.exports = [
-  { ignores: ['**/node_modules/**', 'data/**', 'coverage/**'] },
+  { ignores: ['**/node_modules/**', 'data/**', 'coverage/**', 'dist/**'] },
   {
     files: ['**/*.js'],
     languageOptions: {
@@ -19,14 +20,43 @@ module.exports = [
       'no-var': 'error',
     },
   },
+  ...tseslint.configs.recommended.map((config) => ({
+    ...config,
+    files: ['web/src/**/*.{ts,tsx}', 'vite.config.mts'],
+  })),
   {
-    files: ['public/**/*.js'],
+    files: ['web/src/**/*.{ts,tsx}'],
+    languageOptions: {
+      parserOptions: {
+        ecmaFeatures: { jsx: true },
+      },
+      globals: globals.browser,
+    },
+    rules: {
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
+    },
+  },
+  {
+    files: ['vite.config.mts'],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
+  {
+    files: ['web/**/*.js'],
     languageOptions: {
       sourceType: 'module',
-      globals: {
-        ...Object.fromEntries(Object.keys(globals.node).map((name) => [name, 'off'])),
-        ...globals.browser,
-      },
+      globals: globals.browser,
+    },
+  },
+  {
+    files: ['public/theme-init.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: globals.browser,
     },
   },
   {
