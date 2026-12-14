@@ -1,9 +1,11 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
 import {
+  ChevronDownIcon,
   DownloadIcon,
   FileJsonIcon,
   Loader2Icon,
   PlusIcon,
+  SettingsIcon,
   Trash2Icon,
   UploadIcon,
 } from 'lucide-react';
@@ -20,7 +22,8 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { api } from '@/lib/api';
@@ -126,137 +129,153 @@ export function SettingsSection({ tags, onTagsChanged, onDataChanged }: Settings
 
   return (
     <section aria-labelledby="settings-heading">
-      <p className="text-primary text-xs font-medium tracking-widest uppercase">À votre façon</p>
-      <h2 id="settings-heading" className="mt-1 text-2xl font-semibold tracking-tight">
-        Organiser et sauvegarder
-      </h2>
+      <Collapsible>
+        <CollapsibleTrigger asChild>
+          <Button
+            variant="ghost"
+            className="text-muted-foreground hover:text-foreground group w-full justify-between px-0 hover:bg-transparent"
+          >
+            <span id="settings-heading" className="flex items-center gap-2 text-base font-medium">
+              <SettingsIcon aria-hidden="true" /> Réglages
+            </span>
+            <ChevronDownIcon
+              aria-hidden="true"
+              className="transition-transform group-data-[state=open]:rotate-180"
+            />
+          </Button>
+        </CollapsibleTrigger>
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Tags</CardTitle>
-            <CardDescription>
-              Regroupez vos appareils. Associez les tags depuis leur fiche de modification.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-4">
-            <div className="flex flex-wrap gap-2">
-              {tags.length === 0 ? (
-                <p className="text-muted-foreground text-sm">Aucun tag pour le moment.</p>
-              ) : (
-                tags.map((tag) => (
-                  <span
-                    key={tag.id}
-                    className="bg-background inline-flex items-center gap-1 rounded-full border py-1 pr-1 pl-3 text-sm"
+        <CollapsibleContent className="pt-4">
+          <div className="grid gap-3 lg:grid-cols-2">
+            <Card size="sm">
+              <CardHeader>
+                <CardTitle>Tags</CardTitle>
+              </CardHeader>
+              <CardContent className="grid gap-4">
+                <div className="flex flex-wrap gap-1.5">
+                  {tags.length === 0 ? (
+                    <p className="text-muted-foreground text-sm">Aucun tag</p>
+                  ) : (
+                    tags.map((tag) => (
+                      <span
+                        key={tag.id}
+                        className="bg-background inline-flex items-center gap-1 rounded-full border py-1 pr-1 pl-3 text-sm"
+                      >
+                        {tag.name}
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          onClick={() => setDeleteTarget(tag)}
+                          aria-label={`Supprimer le tag ${tag.name}`}
+                        >
+                          <Trash2Icon aria-hidden="true" />
+                        </Button>
+                      </span>
+                    ))
+                  )}
+                </div>
+
+                <form onSubmit={createTag} className="grid gap-3">
+                  <div className="grid gap-2">
+                    <Label htmlFor={`${formId}-tag-name`}>Nom</Label>
+                    <Input
+                      id={`${formId}-tag-name`}
+                      value={name}
+                      onChange={(event) => setName(event.target.value)}
+                      maxLength={30}
+                      required
+                      className="h-11"
+                    />
+                  </div>
+                  <div className="flex items-end gap-3">
+                    <div className="grid gap-2">
+                      <Label htmlFor={`${formId}-tag-color`}>Couleur</Label>
+                      <Input
+                        id={`${formId}-tag-color`}
+                        type="color"
+                        value={color}
+                        onChange={(event) => setColor(event.target.value)}
+                        className="h-11 w-16 p-1"
+                      />
+                    </div>
+                    <Button type="submit" size="lg" disabled={creating}>
+                      {creating ? (
+                        <Loader2Icon aria-hidden="true" className="animate-spin" />
+                      ) : (
+                        <PlusIcon aria-hidden="true" />
+                      )}
+                      Créer
+                    </Button>
+                  </div>
+                  <p role="status" aria-live="polite" className="text-destructive min-h-5 text-sm">
+                    {tagFeedback}
+                  </p>
+                </form>
+              </CardContent>
+            </Card>
+
+            <Card size="sm">
+              <CardHeader>
+                <CardTitle>Import / export</CardTitle>
+              </CardHeader>
+              <CardContent className="grid gap-3">
+                <Button asChild variant="outline" className="h-11 justify-start">
+                  <a
+                    href="/api/export"
+                    download="spark-export.json"
+                    aria-label="Exporter les appareils"
                   >
-                    {tag.name}
+                    <DownloadIcon aria-hidden="true" /> Exporter
+                  </a>
+                </Button>
+
+                <form onSubmit={prepareImport} className="grid gap-3">
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept=".json,application/json"
+                    className="hidden"
+                    aria-label="Fichier Spark JSON"
+                    onChange={(event) => {
+                      setFileName(event.target.files?.[0]?.name ?? '');
+                      setImportFeedback('');
+                    }}
+                  />
+                  <div className="flex flex-wrap items-center gap-2">
                     <Button
                       type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={() => setDeleteTarget(tag)}
-                      aria-label={`Supprimer le tag ${tag.name}`}
+                      variant="outline"
+                      className="h-11"
+                      onClick={() => fileRef.current?.click()}
                     >
-                      <Trash2Icon aria-hidden="true" />
+                      <FileJsonIcon aria-hidden="true" /> Choisir
                     </Button>
-                  </span>
-                ))
-              )}
-            </div>
-
-            <form onSubmit={createTag} className="grid gap-3">
-              <div className="grid gap-2">
-                <Label htmlFor={`${formId}-tag-name`}>Nom du tag</Label>
-                <Input
-                  id={`${formId}-tag-name`}
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  maxLength={30}
-                  required
-                  className="h-10"
-                />
-              </div>
-              <div className="flex items-end gap-3">
-                <div className="grid gap-2">
-                  <Label htmlFor={`${formId}-tag-color`}>Couleur</Label>
-                  <Input
-                    id={`${formId}-tag-color`}
-                    type="color"
-                    value={color}
-                    onChange={(event) => setColor(event.target.value)}
-                    className="h-10 w-16 p-1"
-                  />
-                </div>
-                <Button type="submit" disabled={creating}>
-                  {creating ? (
-                    <Loader2Icon aria-hidden="true" className="animate-spin" />
-                  ) : (
-                    <PlusIcon aria-hidden="true" />
-                  )}
-                  Créer le tag
-                </Button>
-              </div>
-              <p role="status" aria-live="polite" className="text-destructive min-h-5 text-sm">
-                {tagFeedback}
-              </p>
-            </form>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Import et export</CardTitle>
-            <CardDescription>
-              Sauvegardez vos appareils et leurs tags au format JSON. Les tokens et les
-              planifications ne sont pas exportés.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-4">
-            <Button asChild variant="outline" className="justify-start">
-              <a href="/api/export" download="spark-export.json">
-                <DownloadIcon aria-hidden="true" /> Exporter les appareils
-              </a>
-            </Button>
-
-            <form onSubmit={prepareImport} className="grid gap-3">
-              <div className="grid gap-2">
-                <Label>Fichier Spark (.json)</Label>
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept=".json,application/json"
-                  className="hidden"
-                  onChange={(event) => {
-                    setFileName(event.target.files?.[0]?.name ?? '');
-                    setImportFeedback('');
-                  }}
-                />
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button type="button" variant="outline" onClick={() => fileRef.current?.click()}>
-                    <FileJsonIcon aria-hidden="true" /> Choisir un fichier
+                    {fileName && (
+                      <span className="text-muted-foreground min-w-0 flex-1 truncate text-sm">
+                        {fileName}
+                      </span>
+                    )}
+                  </div>
+                  <Button type="submit" variant="outline" className="h-11 justify-start">
+                    <UploadIcon aria-hidden="true" /> Importer
                   </Button>
-                  <span className="text-muted-foreground min-w-0 flex-1 truncate text-sm">
-                    {fileName || 'Aucun fichier sélectionné'}
-                  </span>
-                </div>
-              </div>
-              <Button type="submit" variant="outline" className="justify-start">
-                <UploadIcon aria-hidden="true" /> Préparer l’import
-              </Button>
-            </form>
+                </form>
 
-            {importStats && (
-              <p role="status" className="text-primary text-sm">
-                {importStats.devices} appareil(s) et {importStats.tags} tag(s) importés ;{' '}
-                {importStats.skipped} entrée(s) ignorée(s).
-              </p>
-            )}
-            <p role="status" aria-live="polite" className="text-destructive min-h-5 text-sm">
-              {importFeedback}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+                {importStats && (
+                  <p role="status" className="text-primary text-sm">
+                    {importStats.devices} appareil(s) et {importStats.tags} tag(s) importés ;{' '}
+                    {importStats.skipped} entrée(s) ignorée(s).
+                  </p>
+                )}
+                <p role="status" aria-live="polite" className="text-destructive min-h-5 text-sm">
+                  {importFeedback}
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
 
       <AlertDialog open={deleteTarget !== null} onOpenChange={() => setDeleteTarget(null)}>
         <AlertDialogContent>
@@ -288,7 +307,7 @@ export function SettingsSection({ tags, onTagsChanged, onDataChanged }: Settings
           <AlertDialogHeader>
             <AlertDialogTitle>Importer {importName} ?</AlertDialogTitle>
             <AlertDialogDescription>
-              Les appareils et tags du fichier seront ajoutés à Spark. Les doublons seront ignorés.
+              Les appareils et tags du fichier seront ajoutés. Les doublons seront ignorés.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
