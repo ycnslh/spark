@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { toast } from '@/components/ui/toast';
 
+import { BrandBanner } from '@/components/brand-banner';
 import { DeviceCard } from '@/components/device-card';
 import { DeviceDialog } from '@/components/device-dialog';
 import { ScheduleDialog } from '@/components/schedule-dialog';
@@ -272,23 +273,12 @@ export default function App() {
 
   return (
     <div className="bg-background min-h-svh">
+      <BrandBanner />
       <header className="bg-background/90 supports-backdrop-filter:bg-background/70 sticky top-0 z-40 border-b backdrop-blur">
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1 px-4 py-3 sm:grid-cols-[auto_1fr_auto]">
-          <a href="/" className="col-start-1 row-start-1 flex items-center gap-2.5 rounded-md">
-            <img src="/favicon.svg" width={34} height={34} alt="" className="size-[34px]" />
-            <span className="flex flex-col leading-none">
-              <span className="text-lg font-bold tracking-tight italic">Spark</span>
-              <span className="text-muted-foreground mt-1 hidden text-[10px] font-medium tracking-[0.22em] uppercase sm:inline">
-                Network wake systems
-              </span>
-            </span>
-          </a>
-          <div className="col-start-2 row-start-1 sm:col-start-3">
-            <ThemeToggle />
-          </div>
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <nav
             aria-label="Navigation principale"
-            className="text-muted-foreground col-span-2 row-start-2 grid grid-cols-2 gap-x-2 gap-y-0.5 text-sm sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:flex sm:justify-end sm:gap-1"
+            className="text-muted-foreground grid flex-1 grid-cols-2 gap-x-2 gap-y-0.5 text-sm sm:flex sm:flex-none sm:gap-1"
           >
             {[
               ['#appareils', 'Appareils'],
@@ -305,17 +295,15 @@ export default function App() {
               </a>
             ))}
           </nav>
+          <ThemeToggle />
         </div>
       </header>
 
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 pb-16">
         <section className="py-6 sm:py-10" aria-labelledby="hero-heading">
-          <p className="text-primary text-[11px] font-semibold tracking-[0.28em] uppercase">
-            Network wake systems
-          </p>
           <h1
             id="hero-heading"
-            className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-5xl"
+            className="max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-5xl"
           >
             Réveillez votre réseau.
           </h1>

@@ -9,6 +9,7 @@
  */
 
 @theme inline {
+  --color-night: var(--night);
   --font-heading: var(--font-sans);
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
@@ -55,6 +56,8 @@
 
 /* Thème clair : papier froid, cyan profond, ambre brûlé. */
 :root {
+  /* Fond de marque constant : le logo complet garde son texte blanc. */
+  --night: #050b10;
   --background: #f1f8fb;
   --foreground: #071820;
   --card: #ffffff;

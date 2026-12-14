@@ -260,6 +260,11 @@ L’identité suit le kit de marque v1 : fond `#050b10`, pistes cyan `#23e4fa`, 
 thème clair en est la déclinaison lisible (cyan `#0b6f7d`, ambre `#c47a00`) ; l’ambre est
 réservé au bouton « Réveiller » et aux retours d’envoi. Les contrastes des paires de tokens
 sont vérifiés AA.
+Un bandeau pleine largeur, toujours sur fond `#050b10` (`bg-night`), affiche le logo complet
+centré au-dessus de l’en-tête : `public/spark-logo-480.webp` et `public/spark-logo-960.webp`
+(23 et 59 Ko) sont servis en `srcset`, préchargés et précachés. Le master RGBA reste dans
+`brand/spark-logo-a-glow-cyan.png`. L’en-tête collant ne garde que la navigation et la bascule
+de thème ; le symbole reste le favicon et l’icône PWA.
 Aucun composant d’une autre bibliothèque n’est utilisé : boutons, cartes, dialogues, menus,
 sélecteurs, cases, interrupteurs, tableaux, badges et notifications viennent de `shadcn`/Radix.
 La grille des appareils s’adapte à la largeur ; le tableau des planifications devient une liste
