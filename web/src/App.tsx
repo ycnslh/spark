@@ -1,13 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  CalendarClockIcon,
-  PlusIcon,
-  SearchIcon,
-  ServerIcon,
-  WifiIcon,
-  WifiOffIcon,
-  ZapIcon,
-} from 'lucide-react';
+import { ArrowUpIcon, PlusIcon, SearchIcon, ServerIcon, WifiOffIcon } from 'lucide-react';
 import { toast } from '@/components/ui/toast';
 
 import { BrandBanner } from '@/components/brand-banner';
@@ -46,10 +38,17 @@ import { api } from '@/lib/api';
 import type { CreatedToken, Device, Schedule, Tag } from '@/lib/types';
 
 const CONNECTION_LABELS: Record<ConnectionState, string> = {
-  connecting: 'Connexion au serveur…',
-  live: 'Statuts en direct · connecté',
-  polling: 'Actualisation automatique toutes les 30 s',
-  offline: 'Connexion interrompue · nouvelle tentative automatique',
+  connecting: 'Connexion…',
+  live: 'Connecté',
+  polling: 'Actualisation automatique',
+  offline: 'Connexion interrompue',
+};
+
+const CONNECTION_DOTS: Record<ConnectionState, string> = {
+  connecting: 'bg-muted-foreground animate-pulse motion-reduce:animate-none',
+  live: 'bg-primary',
+  polling: 'bg-muted-foreground',
+  offline: 'bg-destructive',
 };
 
 export default function App() {
@@ -157,8 +156,6 @@ export default function App() {
         .includes(query);
     });
   }, [devices, search, tagFilter]);
-
-  const onlineCount = devices.filter((device) => statuses.get(device.id) === true).length;
 
   async function handleWake(device: Device) {
     setWakeState(device.id, 'sending');
@@ -271,141 +268,100 @@ export default function App() {
   }
 
   return (
-    <div className="bg-background min-h-svh">
+    <div id="top" className="bg-background min-h-svh">
       <BrandBanner />
 
-      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 pb-16">
-        <section className="py-6 sm:py-10" aria-labelledby="hero-heading">
-          <h1
-            id="hero-heading"
-            className="max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-5xl"
-          >
-            Réveillez votre réseau.
-          </h1>
-          <p className="text-muted-foreground mt-2 max-w-xl text-sm sm:mt-3 sm:text-base">
-            Wake-on-LAN, planifications et état des appareils, depuis un seul écran.
-          </p>
-          <p
-            role="status"
-            aria-live="polite"
-            className="bg-card mt-4 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm"
-          >
-            <span
-              aria-hidden="true"
-              className={`size-2 rounded-full ${
-                connection === 'live'
-                  ? 'bg-primary'
-                  : connection === 'offline'
-                    ? 'bg-destructive'
-                    : 'bg-wake animate-pulse motion-reduce:animate-none'
-              }`}
-            />
-            {CONNECTION_LABELS[connection]}
-          </p>
-          <dl className="mt-5 grid max-w-lg grid-cols-3 gap-2 sm:mt-6 sm:gap-3">
-            <Stat
-              icon={<ServerIcon aria-hidden="true" />}
-              label="Appareils"
-              value={devices.length}
-            />
-            <Stat icon={<WifiIcon aria-hidden="true" />} label="En ligne" value={onlineCount} />
-            <Stat
-              icon={<CalendarClockIcon aria-hidden="true" />}
-              label="Planifications"
-              value={schedules.length}
-            />
-          </dl>
-        </section>
-
-        <section aria-labelledby="devices-heading">
-          <div className="flex flex-col gap-4">
-            <div>
-              <p className="text-primary text-xs font-medium tracking-widest uppercase">
-                Tableau de bord
-              </p>
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 pb-14">
+        <h1 className="sr-only">Spark</h1>
+        <section aria-labelledby="devices-heading" className="pt-5 sm:pt-8">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
               <h2
                 id="devices-heading"
-                className="mt-1 flex items-center gap-2 text-2xl font-semibold tracking-tight"
+                className="flex items-center gap-2 text-2xl font-semibold tracking-tight"
               >
-                Mes appareils
+                Appareils
                 <Badge variant="secondary">{devices.length}</Badge>
               </h2>
+              <ConnectionIndicator connection={connection} />
             </div>
-
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <div className="relative flex-1">
-                <SearchIcon
-                  aria-hidden="true"
-                  className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-                />
-                <Input
-                  type="search"
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Rechercher un appareil…"
-                  aria-label="Rechercher un appareil"
-                  autoComplete="off"
-                  className="h-10 pl-9"
-                />
-              </div>
-              <Select value={tagFilter} onValueChange={setTagFilter}>
-                <SelectTrigger className="h-10 w-full sm:w-48" aria-label="Filtrer par tag">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Tous les tags</SelectItem>
-                  {tags.map((tag) => (
-                    <SelectItem key={tag.id} value={String(tag.id)}>
-                      {tag.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Button type="button" className="h-10" onClick={openNewDevice}>
-                <PlusIcon aria-hidden="true" /> Ajouter un appareil
-              </Button>
-            </div>
-            <p className="sr-only" role="status" aria-live="polite">
-              {filteredDevices.length} appareil(s) affiché(s).
-            </p>
+            <Button
+              type="button"
+              size="lg"
+              onClick={openNewDevice}
+              aria-label="Ajouter un appareil"
+            >
+              <PlusIcon aria-hidden="true" />
+              <span className="hidden sm:inline">Ajouter</span>
+            </Button>
           </div>
 
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="relative flex-1">
+              <SearchIcon
+                aria-hidden="true"
+                className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+              />
+              <Input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Rechercher"
+                aria-label="Rechercher un appareil"
+                autoComplete="off"
+                className="h-11 pl-9"
+              />
+            </div>
+            <Select value={tagFilter} onValueChange={setTagFilter}>
+              <SelectTrigger className="h-11 w-full sm:w-48" aria-label="Filtrer par tag">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tous les tags</SelectItem>
+                {tags.map((tag) => (
+                  <SelectItem key={tag.id} value={String(tag.id)}>
+                    {tag.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <p className="sr-only" role="status" aria-live="polite">
+            {filteredDevices.length} appareil(s) affiché(s).
+          </p>
+
           {loading ? (
-            <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {[0, 1, 2].map((index) => (
-                <Card key={index}>
-                  <CardContent className="grid gap-3 py-4">
+                <Card key={index} size="sm">
+                  <CardContent className="grid gap-3 py-1">
                     <Skeleton className="h-5 w-2/3" />
                     <Skeleton className="h-4 w-1/2" />
-                    <Skeleton className="h-16 w-full" />
-                    <Skeleton className="h-10 w-full" />
+                    <Skeleton className="h-11 w-full" />
                   </CardContent>
                 </Card>
               ))}
             </div>
           ) : error && devices.length === 0 ? (
-            <Card className="mt-5">
-              <CardContent className="grid justify-items-center gap-3 py-8 text-center">
-                <WifiOffIcon aria-hidden="true" className="text-muted-foreground size-8" />
-                <p className="text-muted-foreground text-sm">{error}</p>
-                <Button type="button" variant="outline" onClick={() => void refreshAll()}>
-                  Réessayer
-                </Button>
-              </CardContent>
-            </Card>
+            <div className="mt-6 flex flex-col items-center gap-3 py-10 text-center">
+              <WifiOffIcon aria-hidden="true" className="text-muted-foreground size-8" />
+              <div>
+                <p className="font-medium">Serveur injoignable</p>
+                <p className="sr-only">{error}</p>
+              </div>
+              <Button type="button" variant="outline" onClick={() => void refreshAll()}>
+                Réessayer
+              </Button>
+            </div>
           ) : filteredDevices.length === 0 ? (
-            <Card className="mt-5">
-              <CardContent className="grid justify-items-center gap-3 py-8 text-center">
-                <ServerIcon aria-hidden="true" className="text-muted-foreground size-8" />
-                <p className="text-muted-foreground text-sm">
-                  {devices.length === 0
-                    ? 'Aucun appareil. Ajoutez votre premier appareil.'
-                    : 'Aucun résultat pour cette recherche.'}
-                </p>
-              </CardContent>
-            </Card>
+            <div className="mt-6 flex flex-col items-center gap-3 py-10 text-center">
+              <ServerIcon aria-hidden="true" className="text-muted-foreground size-8" />
+              <p className="text-muted-foreground text-sm">
+                {devices.length === 0 ? 'Aucun appareil' : 'Aucun résultat'}
+              </p>
+            </div>
           ) : (
-            <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {filteredDevices.map((device) => (
                 <DeviceCard
                   key={device.id}
@@ -423,7 +379,7 @@ export default function App() {
           )}
         </section>
 
-        <div className="mt-14 flex flex-col gap-14 sm:mt-20 sm:gap-20">
+        <div className="mt-12 flex flex-col gap-12 sm:mt-16 sm:gap-16">
           <ScheduleSection
             schedules={schedules}
             paused={paused}
@@ -440,14 +396,12 @@ export default function App() {
           <SettingsSection tags={tags} onTagsChanged={refreshAll} onDataChanged={refreshAll} />
         </div>
 
-        <footer className="text-muted-foreground mt-16 flex flex-col gap-2 text-sm sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex items-center gap-2">
-            <ZapIcon aria-hidden="true" className="text-wake size-4" />
-            Spark · Network wake systems.
-          </p>
-          <a href="#main-content" className="hover:text-foreground underline underline-offset-4">
-            Retour en haut
-          </a>
+        <footer className="mt-12 flex justify-center">
+          <Button asChild variant="ghost" size="icon-lg">
+            <a href="#top" aria-label="Retour en haut" title="Retour en haut">
+              <ArrowUpIcon aria-hidden="true" />
+            </a>
+          </Button>
         </footer>
       </main>
 
@@ -531,14 +485,16 @@ export default function App() {
   );
 }
 
-function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: number }) {
+function ConnectionIndicator({ connection }: { connection: ConnectionState }) {
   return (
-    <div className="bg-card rounded-xl border p-2.5 sm:p-3">
-      <dt className="text-muted-foreground flex items-center gap-1.5 text-xs">
-        {icon}
-        {label}
-      </dt>
-      <dd className="mt-1 text-lg font-semibold sm:text-xl">{value}</dd>
-    </div>
+    <span
+      role="status"
+      aria-live="polite"
+      title={CONNECTION_LABELS[connection]}
+      className="inline-flex items-center"
+    >
+      <span aria-hidden="true" className={`size-2 rounded-full ${CONNECTION_DOTS[connection]}`} />
+      <span className="sr-only">{CONNECTION_LABELS[connection]}</span>
+    </span>
   );
 }

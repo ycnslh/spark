@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
   CheckCircle2Icon,
-  CircleIcon,
   HistoryIcon,
   KeyRoundIcon,
   Loader2Icon,
@@ -49,11 +48,11 @@ interface DeviceCardProps {
 }
 
 const WAKE_LABELS: Record<WakeState, string> = {
-  sending: 'Envoi du réveil en cours…',
-  sent: 'Réveil envoyé — en attente de confirmation…',
-  confirmed: 'Réveil confirmé — appareil en ligne.',
-  timeout: 'Délai de confirmation dépassé.',
-  failed: 'Échec de l’envoi du réveil.',
+  sending: 'Envoi…',
+  sent: 'Envoyé',
+  confirmed: 'Confirmé',
+  timeout: 'Délai dépassé',
+  failed: 'Échec',
 };
 
 export function DeviceCard({
@@ -68,9 +67,7 @@ export function DeviceCard({
 }: DeviceCardProps) {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const hasHost = Boolean(deviceHost(device));
-  const statusText =
-    status === true ? 'En ligne' : status === false ? 'Hors ligne' : 'État inconnu';
+  const statusText = status === true ? 'En ligne' : status === false ? 'Hors ligne' : 'Inconnu';
   const dotClass =
     status === true
       ? 'bg-primary ring-primary/25 ring-2'
@@ -78,6 +75,7 @@ export function DeviceCard({
         ? 'bg-muted-foreground'
         : 'bg-muted-foreground/50';
   const wakeActive = wakeState === 'sending' || wakeState === 'sent' || wakeState === 'confirmed';
+  const location = deviceHost(device);
 
   async function refreshStatus() {
     setRefreshing(true);
@@ -92,13 +90,13 @@ export function DeviceCard({
     <Card className="gap-3">
       <CardHeader>
         <CardTitle className="pr-10 text-lg">
-          <span className="line-clamp-2">{device.name}</span>
+          <span className="line-clamp-1">{device.name}</span>
         </CardTitle>
         <CardDescription className="flex flex-wrap items-center gap-1.5">
-          <Badge variant="outline" className="gap-1.5">
+          <span className="inline-flex items-center gap-1.5 text-xs">
             <span aria-hidden="true" className={`size-2 rounded-full ${dotClass}`} />
             {statusText}
-          </Badge>
+          </span>
           {device.tags.map((tag) => (
             <Badge key={tag.id} variant="secondary">
               {tag.name}
@@ -108,7 +106,7 @@ export function DeviceCard({
         <CardAction>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label={`Actions pour ${device.name}`}>
+              <Button variant="ghost" size="icon-lg" aria-label={`Actions pour ${device.name}`}>
                 <MoreHorizontalIcon aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>
@@ -119,6 +117,19 @@ export function DeviceCard({
               <DropdownMenuItem onSelect={() => onTokens(device)}>
                 <KeyRoundIcon aria-hidden="true" /> Liens de réveil
               </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => void refreshStatus()} disabled={refreshing}>
+                <RefreshCwIcon
+                  aria-hidden="true"
+                  className={refreshing ? 'animate-spin' : undefined}
+                />{' '}
+                Statut
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => setHistoryOpen((open) => !open)}
+                aria-controls={`history-${device.id}`}
+              >
+                <HistoryIcon aria-hidden="true" /> Historique
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onSelect={() => onDelete(device)}>
                 <Trash2Icon aria-hidden="true" /> Supprimer
@@ -128,16 +139,19 @@ export function DeviceCard({
         </CardAction>
       </CardHeader>
 
-      <CardContent className="grid gap-2 text-sm">
-        <p className="text-muted-foreground font-mono text-xs">{formatMac(device.mac)}</p>
-        {device.ip && <p className="text-muted-foreground">IP : {device.ip}</p>}
-        {device.host && !device.ip && <p className="text-muted-foreground">Host : {device.host}</p>}
-        {device.description && <p className="text-pretty">{device.description}</p>}
+      <CardContent className="grid gap-1">
+        <p className="text-muted-foreground font-mono text-xs">
+          {formatMac(device.mac)}
+          {location ? ` · ${location}` : ''}
+        </p>
+        {device.description && device.description !== location && (
+          <p className="text-muted-foreground line-clamp-1 text-xs">{device.description}</p>
+        )}
         <p
           role="status"
           aria-live="polite"
           aria-atomic="true"
-          className={`flex min-h-5 items-center gap-2 text-xs ${
+          className={`flex min-h-4 items-center gap-2 text-xs ${
             wakeState === 'failed'
               ? 'text-destructive'
               : wakeActive
@@ -153,17 +167,11 @@ export function DeviceCard({
               <span className="bg-wake relative inline-flex size-2 rounded-full" />
             </span>
           )}
-          <span>
-            {wakeState
-              ? wakeState === 'sent' && !hasHost
-                ? 'Réveil envoyé — aucune adresse de confirmation configurée.'
-                : WAKE_LABELS[wakeState]
-              : ''}
-          </span>
+          <span>{wakeState ? WAKE_LABELS[wakeState] : ''}</span>
         </p>
       </CardContent>
 
-      <CardFooter className="flex-col gap-2">
+      <CardFooter className="border-0 bg-transparent p-0 px-4 pb-4">
         <Button
           type="button"
           size="lg"
@@ -180,33 +188,6 @@ export function DeviceCard({
           )}
           Réveiller
         </Button>
-        <div className="flex w-full gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            className="flex-1"
-            onClick={() => void refreshStatus()}
-            disabled={refreshing}
-            aria-label={`Actualiser le statut de ${device.name}`}
-          >
-            {refreshing ? (
-              <Loader2Icon aria-hidden="true" className="animate-spin" />
-            ) : (
-              <RefreshCwIcon aria-hidden="true" />
-            )}
-            Statut
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="flex-1"
-            onClick={() => setHistoryOpen((open) => !open)}
-            aria-expanded={historyOpen}
-            aria-controls={`history-${device.id}`}
-          >
-            <HistoryIcon aria-hidden="true" /> Historique
-          </Button>
-        </div>
       </CardFooter>
 
       <Collapsible open={historyOpen} onOpenChange={setHistoryOpen}>
@@ -237,12 +218,12 @@ function HistoryList({ deviceId }: { deviceId: number }) {
   if (entries === null) {
     return (
       <p className="text-muted-foreground flex items-center gap-2 text-sm">
-        <Loader2Icon aria-hidden="true" className="animate-spin" /> Chargement de l’historique…
+        <Loader2Icon aria-hidden="true" className="animate-spin" /> Chargement…
       </p>
     );
   }
   if (entries.length === 0) {
-    return <p className="text-muted-foreground text-sm">Aucun réveil enregistré.</p>;
+    return <p className="text-muted-foreground text-sm">Aucun réveil</p>;
   }
 
   return (
@@ -287,9 +268,6 @@ function HistoryList({ deviceId }: { deviceId: number }) {
           );
         })}
       </ul>
-      <p className="text-muted-foreground flex items-center gap-1 text-xs">
-        <CircleIcon aria-hidden="true" className="size-2 fill-current" /> Les 10 derniers envois.
-      </p>
     </div>
   );
 }

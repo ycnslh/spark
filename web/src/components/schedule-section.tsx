@@ -9,7 +9,7 @@ import {
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -42,7 +42,7 @@ interface ScheduleSectionProps {
 
 const STATUS_LABELS: Record<string, string> = {
   running: 'En cours',
-  sent: 'Paquet envoyé',
+  sent: 'Envoyé',
   failed: 'Échec',
 };
 
@@ -79,67 +79,59 @@ export function ScheduleSection({
 
   return (
     <section aria-labelledby="schedules-heading">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-primary text-xs font-medium tracking-widest uppercase">
-            Automatisation
-          </p>
-          <h2 id="schedules-heading" className="mt-1 text-2xl font-semibold tracking-tight">
-            Planification
-          </h2>
-          <p className="text-muted-foreground mt-2 max-w-2xl text-sm">
-            Programmez des réveils hebdomadaires. Les heures suivent le fuseau du serveur
-            (SCHEDULER_TZ si configuré).
-          </p>
-        </div>
-        <div className="bg-card flex items-center justify-between gap-3 rounded-lg border px-3 py-2 sm:justify-start">
-          <Switch
-            id="schedules-paused"
-            checked={paused}
-            onCheckedChange={(checked) => void changePause(checked)}
-            disabled={pausing}
-            aria-describedby="pause-help"
-          />
-          <div>
-            <label htmlFor="schedules-paused" className="text-sm font-medium">
-              Pause globale
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h2
+          id="schedules-heading"
+          className="flex items-center gap-2 text-2xl font-semibold tracking-tight"
+        >
+          Planifications
+          <Badge variant="secondary">{schedules.length}</Badge>
+        </h2>
+        <div className="flex items-center justify-between gap-3 sm:justify-end">
+          <div className="flex items-center gap-2">
+            <Switch
+              id="schedules-paused"
+              checked={paused}
+              onCheckedChange={(checked) => void changePause(checked)}
+              disabled={pausing}
+              aria-label="Mettre les planifications en pause"
+            />
+            <label htmlFor="schedules-paused" className="text-sm">
+              Pause
             </label>
-            <p id="pause-help" className="text-muted-foreground text-xs">
-              Suspend tous les réveils planifiés.
-            </p>
           </div>
+          <Button
+            type="button"
+            size="lg"
+            onClick={onAdd}
+            disabled={loading}
+            aria-label="Ajouter une planification"
+          >
+            <PlusIcon aria-hidden="true" />
+            <span className="hidden sm:inline">Ajouter</span>
+          </Button>
         </div>
       </div>
-
-      <div className="mt-5 flex items-center justify-between gap-3">
-        <p className="text-muted-foreground text-sm" role="status" aria-live="polite">
-          {loading ? 'Chargement des planifications…' : `${schedules.length} planification(s)`}
-        </p>
-        <Button type="button" onClick={onAdd} disabled={loading}>
-          <PlusIcon aria-hidden="true" /> Ajouter
-        </Button>
-      </div>
+      <p className="sr-only" role="status" aria-live="polite">
+        {loading ? 'Chargement des planifications…' : `${schedules.length} planification(s)`}
+      </p>
 
       {schedules.length === 0 ? (
-        <Card className="mt-4">
-          <CardContent className="flex flex-col items-center gap-3 py-8 text-center">
-            <CalendarClockIcon aria-hidden="true" className="text-muted-foreground size-8" />
-            <p className="text-muted-foreground text-sm">
-              Aucune planification. Ajoutez un réveil récurrent pour vos appareils.
-            </p>
-          </CardContent>
-        </Card>
+        <div className="mt-6 flex flex-col items-center gap-3 py-8 text-center">
+          <CalendarClockIcon aria-hidden="true" className="text-muted-foreground size-8" />
+          <p className="text-muted-foreground text-sm">Aucune planification</p>
+        </div>
       ) : (
         <>
-          <div className="bg-card mt-4 hidden rounded-xl border md:block">
+          <div className="bg-card ring-foreground/10 mt-4 hidden rounded-xl ring-1 md:block">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Appareil / libellé</TableHead>
+                  <TableHead>Appareil</TableHead>
                   <TableHead>Heure</TableHead>
                   <TableHead>Jours</TableHead>
                   <TableHead>État</TableHead>
-                  <TableHead>Dernière exécution</TableHead>
+                  <TableHead>Dernier</TableHead>
                   <TableHead>Statut</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
@@ -176,7 +168,7 @@ export function ScheduleSection({
                         <Button
                           type="button"
                           variant="ghost"
-                          size="icon-sm"
+                          size="icon"
                           onClick={() => onEdit(schedule)}
                           aria-label={`Modifier la planification de ${schedule.device_name} à ${schedule.time}`}
                         >
@@ -185,7 +177,7 @@ export function ScheduleSection({
                         <Button
                           type="button"
                           variant="ghost"
-                          size="icon-sm"
+                          size="icon"
                           onClick={() => onDelete(schedule)}
                           aria-label={`Supprimer la planification de ${schedule.device_name} à ${schedule.time}`}
                         >
@@ -201,40 +193,36 @@ export function ScheduleSection({
 
           <div className="mt-4 grid gap-3 md:hidden">
             {schedules.map((schedule) => (
-              <Card key={schedule.id}>
+              <Card key={schedule.id} size="sm">
                 <CardHeader>
                   <CardTitle className="text-base">{schedule.device_name}</CardTitle>
-                  <CardDescription>
-                    {schedule.label ? `${schedule.label} · ` : ''}
-                    {schedule.time} · {daysLabel(schedule.days)}
-                  </CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-2 text-sm">
+                  <p className="text-muted-foreground text-xs">
+                    {schedule.label ? `${schedule.label} · ` : ''}
+                    {schedule.time} · {daysLabel(schedule.days)}
+                  </p>
                   <div className="flex flex-wrap items-center gap-2">
                     <ScheduleState schedule={schedule} paused={paused} />
                     <Badge variant="outline">
                       {(schedule.last_status && STATUS_LABELS[schedule.last_status]) || '—'}
                     </Badge>
+                    <span className="text-muted-foreground text-xs">
+                      {schedule.last_run_at ? formatDate(schedule.last_run_at) : 'Jamais'}
+                    </span>
                   </div>
-                  <p className="text-muted-foreground text-xs">
-                    Dernière exécution :{' '}
-                    {schedule.last_run_at ? formatDate(schedule.last_run_at) : 'jamais'}
-                  </p>
                   <div className="flex items-center justify-between gap-2 pt-1">
-                    <div className="flex items-center gap-2">
-                      <Switch
-                        checked={schedule.enabled}
-                        onCheckedChange={(checked) => void changeEnabled(schedule, checked)}
-                        disabled={togglingId === schedule.id}
-                        aria-label={`${schedule.enabled ? 'Désactiver' : 'Activer'} la planification de ${schedule.device_name} à ${schedule.time}`}
-                      />
-                      <span className="text-sm">{schedule.enabled ? 'Activée' : 'Désactivée'}</span>
-                    </div>
+                    <Switch
+                      checked={schedule.enabled}
+                      onCheckedChange={(checked) => void changeEnabled(schedule, checked)}
+                      disabled={togglingId === schedule.id}
+                      aria-label={`${schedule.enabled ? 'Désactiver' : 'Activer'} la planification de ${schedule.device_name} à ${schedule.time}`}
+                    />
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button
                           variant="ghost"
-                          size="icon"
+                          size="icon-lg"
                           aria-label={`Actions pour la planification de ${schedule.device_name} à ${schedule.time}`}
                         >
                           <MoreHorizontalIcon aria-hidden="true" />
@@ -263,6 +251,6 @@ export function ScheduleSection({
 
 function ScheduleState({ schedule, paused }: { schedule: Schedule; paused: boolean }) {
   if (!schedule.enabled) return <Badge variant="secondary">Désactivée</Badge>;
-  if (paused) return <Badge variant="outline">En pause globale</Badge>;
+  if (paused) return <Badge variant="outline">En pause</Badge>;
   return <Badge variant="default">Activée</Badge>;
 }

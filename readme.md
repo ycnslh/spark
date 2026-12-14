@@ -126,9 +126,9 @@ Exemple de création via l’API authentifiée (avec une origine valide pour les
 
 Chaque token autorise uniquement le réveil de l'appareil auquel il appartient. Tu peux créer plusieurs tokens par appareil (par exemple un par téléphone), les nommer, consulter leur dernière utilisation et les révoquer séparément.
 
-1. Connecte-toi à Spark avec tes identifiants habituels et ouvre **Raccourcis iPhone — tokens** dans la fiche de l'appareil.
-2. Saisis éventuellement un libellé puis clique sur **Créer un token**.
-3. Copie immédiatement l'URL avec token dans **Liens directs pour raccourcis**. Le token et son URL ne sont affichés qu'à la création, jusqu'à la fermeture du panneau, au masquage ou au rechargement ; ils ne seront pas récupérables ensuite. Crée un nouveau token si tu les perds et révoque l'ancien.
+1. Connecte-toi à Spark avec tes identifiants habituels et ouvre **Liens de réveil** dans le menu « … » de la carte de l'appareil.
+2. Saisis éventuellement un libellé puis clique sur **Créer**.
+3. Copie immédiatement l'URL avec token depuis le panneau ou la section **Liens**. Le token et son URL ne sont affichés qu'à la création, jusqu'à la fermeture du panneau, au masquage ou au rechargement ; ils ne seront pas récupérables ensuite. Crée un nouveau token si tu les perds et révoque l'ancien.
 4. Dans l'app **Raccourcis** sur iPhone, crée un raccourci avec l'action **Obtenir le contenu de l'URL**, colle cette URL et conserve la méthode **GET**. Aucun en-tête Authorization n'est nécessaire.
 5. Donne un nom au raccourci et ajoute-le à l'écran d'accueil ou utilise Siri.
 
@@ -266,10 +266,15 @@ Le logo complet est centré tout en haut de la page, sur le même fond `#050b10`
 `public/spark-logo-480.webp` et `public/spark-logo-960.webp` (23 et 59 Ko) sont servis en
 `srcset`, préchargés et précachés. Le master RGBA reste dans `brand/spark-logo-a-glow-cyan.png`.
 Le symbole reste le favicon et l’icône PWA.
-La page est unique : appareils, planification, raccourcis (liens et tokens) puis réglages
-(tags, import/export) se suivent verticalement, sans barre de navigation, sans en-tête collant
-et sans ancres de section. La hiérarchie passe par les titres et les espacements, pas par des
-lignes décoratives ; le pied de page conserve « Retour en haut ».
+La page est unique et va à l’essentiel : le logo puis les appareils dominent, suivis des
+planifications et des liens de réveil créés pendant la session. Les tags et l’import/export sont
+repliés dans un bloc « Réglages » discret en bas de page. Il n’y a ni hero, ni carte de
+statistiques, ni sur-titre en capitales, ni paragraphe d’introduction : les titres courts, les
+libellés des contrôles et les icônes suffisent. Les états vides tiennent en quelques mots, les
+détails d’un appareil (MAC, adresse, description, statut, historique) passent au second plan ou
+dans le menu « … ». Un point cyan discret signale la connexion. Le pied de page ne garde qu’une
+icône « Retour en haut ». La hiérarchie passe par les titres et les espacements, pas par des
+lignes décoratives.
 Aucun composant d’une autre bibliothèque n’est utilisé : boutons, cartes, dialogues, menus,
 sélecteurs, cases, interrupteurs, tableaux, badges et notifications viennent de `shadcn`/Radix.
 La grille des appareils s’adapte à la largeur ; le tableau des planifications devient une liste
@@ -290,11 +295,12 @@ L’import demande une confirmation, affiche le bilan et accepte au maximum 512 
 de tokens restent seulement en mémoire et disparaissent au rechargement.
 
 Validation de cette refonte : Chromium headless, rendu 390×844 (iPhone) et 1280×900 en thème
-sombre (y compris avec `prefers-color-scheme: light`), parcours des appareils, réveils,
-historique, tokens, planifications, pause, tags, export et repli hors ligne réel avec service
-worker. Axe ne remonte aucune violation sur les pages testées. Les captures restent hors Git
-sous `/tmp/opencode/spark-captures/`. Elles ne remplacent pas un essai sur iPhone physique ni
-avec un lecteur d’écran réel.
+sombre avec six appareils de démonstration, sans réveil réel, et vérification de l’absence
+d’erreur console ou de violation CSP. Le parcours couvre les appareils, l’historique, les
+tokens, les planifications, la pause, les tags, l’export et le repli hors ligne réel avec
+service worker. Axe ne remonte aucune violation sur les pages testées. Les captures restent
+hors Git sous `/tmp/opencode/spark-captures/`. Elles ne remplacent pas un essai sur iPhone
+physique ni avec un lecteur d’écran réel.
 
 Pour reprendre la validation : redémarrer le serveur après toute modification des assets afin
 de recalculer le hash PWA, puis relancer sous Node 22 :
