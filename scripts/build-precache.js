@@ -18,7 +18,6 @@ const STATIC_ASSETS = [
   '/spark-logo-960.webp',
   '/static.css',
   '/files/geist-latin-wght-normal.woff2',
-  '/theme-init.js',
 ];
 
 function walk(directory, prefix = '') {

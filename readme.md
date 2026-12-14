@@ -188,7 +188,7 @@ spark/
 ├── web/                       # front React + TypeScript + Tailwind + shadcn/ui
 │   ├── index.html             # entrée Vite
 │   └── src/                   # App, composants shadcn, hooks, API typée
-├── public/                    # PWA: favicon.svg/.ico, PNG 192/512 + maskable, apple-touch-icon, splash iOS, manifest, offline.html, sw.js, theme-init.js
+├── public/                    # PWA: favicon.svg/.ico, PNG 192/512 + maskable, apple-touch-icon, splash iOS, manifest, offline.html, sw.js
 ├── dist/                      # build Vite (index, assets hachés, static.css, sw.js)
 ├── scripts/
 │   ├── migrate-csv-to-sqlite.js
@@ -226,7 +226,7 @@ ESLint 10.14 utilise `eslint.config.js` : règles recommandées et règles du pr
 
 `GET /sw.js` est servi par Express avant les fichiers statiques, sous la même authentification et CSP (`script-src 'self'`). Il porte `Cache-Control: no-cache`. Après le build Vite, `scripts/build-precache.js` écrit `dist/precache-manifest.json` avec les assets hachés et les fichiers PWA ; au démarrage, le serveur calcule un SHA-256 tronqué à 16 caractères à partir du worker et de ces fichiers. Aucun numéro de cache n'est à maintenir à la main. Redémarre Spark après une modification des assets.
 
-Le précache couvre `offline.html`, `static.css`, `theme-init.js`, les icônes (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, PNG 192/512 + maskable), les écrans de lancement iOS, le manifest, les polices et tous les assets `dist/assets/`. Les assets utilisent stale-while-revalidate : réponse du cache puis mise à jour en arrière-plan. Les navigations passent d'abord par le réseau et affichent `offline.html` si le réseau échoue ; aucune page authentifiée (`/` et `index.html` compris) n'est enregistrée. `/api/` (dont SSE), `/wake/` et `/health` contournent entièrement le worker. Les réponses non réussies ou redirigées, les autres origines et les URL d'assets avec query string ne sont jamais mises en cache. À l'activation, les anciens caches `spark-*` sont supprimés.
+Le précache couvre `offline.html`, `static.css`, les icônes (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, PNG 192/512 + maskable), les écrans de lancement iOS, le manifest, les polices et tous les assets `dist/assets/`. Les assets utilisent stale-while-revalidate : réponse du cache puis mise à jour en arrière-plan. Les navigations passent d’abord par le réseau et affichent `offline.html` si le réseau échoue ; aucune page authentifiée (`/` et `index.html` compris) n’est enregistrée. `/api/` (dont SSE), `/wake/` et `/health` contournent entièrement le worker. Les réponses non réussies ou redirigées, les autres origines et les URL d’assets avec query string ne sont jamais mises en cache. À l’activation, les anciens caches `spark-*` sont supprimés.
 
 La page hors ligne est en français, utilise Tailwind compilé dans `static.css` et ne contient aucun script inline. Le serveur doit avoir été visité en ligne pour installer ce cache ; la gestion et le réveil des appareils nécessitent le réseau. Les mises à jour du worker suivent le cycle du navigateur ; HTTPS (ou localhost) est nécessaire à son enregistrement.
 
@@ -251,34 +251,34 @@ docker-compose up -d --build
 
 MIT
 
-## Interface, thèmes et accessibilité
+## Interface et accessibilité
 
 L’interface est reconstruite avec shadcn/ui (style `radix-nova`) et Tailwind CSS 4. Les
 tokens shadcn définissent surfaces, texte, accent, rayons et focus dans `web/src/theme.css`.
 L’identité suit le kit de marque v1 : fond `#050b10`, pistes cyan `#23e4fa`, impulsion ambre
-`#ffba4c`, blanc froid `#e9f8ff` et contour `#1b3741`. Le thème sombre est la référence, le
-thème clair en est la déclinaison lisible (cyan `#0b6f7d`, ambre `#c47a00`) ; l’ambre est
-réservé au bouton « Réveiller » et aux retours d’envoi. Les contrastes des paires de tokens
-sont vérifiés AA.
-Un bandeau pleine largeur, toujours sur fond `#050b10` (`bg-night`), affiche le logo complet
-centré au-dessus de l’en-tête : `public/spark-logo-480.webp` et `public/spark-logo-960.webp`
-(23 et 59 Ko) sont servis en `srcset`, préchargés et précachés. Le master RGBA reste dans
-`brand/spark-logo-a-glow-cyan.png`. L’en-tête collant ne garde que la navigation et la bascule
-de thème ; le symbole reste le favicon et l’icône PWA.
+`#ffba4c`, blanc froid `#e9f8ff` et contour `#1b3741`. Le thème sombre est le seul thème
+maintenu : la classe `dark` est posée dès le HTML, `color-scheme: dark` est déclaré en CSS et
+`meta theme-color` vaut `#050b10`. Il n’y a ni bascule de thème, ni token clair, ni suivi de
+`prefers-color-scheme` ; le rendu reste sombre même si le système est en mode clair. L’ambre
+est réservé au bouton « Réveiller » et aux retours d’envoi. Les contrastes des paires de
+tokens sont vérifiés AA.
+Le logo complet est centré tout en haut de la page, sur le même fond `#050b10` que le reste :
+`public/spark-logo-480.webp` et `public/spark-logo-960.webp` (23 et 59 Ko) sont servis en
+`srcset`, préchargés et précachés. Le master RGBA reste dans `brand/spark-logo-a-glow-cyan.png`.
+Le symbole reste le favicon et l’icône PWA.
+La page est unique : appareils, planification, raccourcis (liens et tokens) puis réglages
+(tags, import/export) se suivent verticalement, sans barre de navigation, sans en-tête collant
+et sans ancres de section. La hiérarchie passe par les titres et les espacements, pas par des
+lignes décoratives ; le pied de page conserve « Retour en haut ».
 Aucun composant d’une autre bibliothèque n’est utilisé : boutons, cartes, dialogues, menus,
 sélecteurs, cases, interrupteurs, tableaux, badges et notifications viennent de `shadcn`/Radix.
 La grille des appareils s’adapte à la largeur ; le tableau des planifications devient une liste
 de cartes sur mobile. Les zones tactiles principales font au moins 44 px.
 
-Au premier affichage, le thème suit `prefers-color-scheme`. Le menu de thème propose Système,
-Clair et Sombre ; next-themes mémorise le choix dans `localStorage` (`spark-theme`). Supprimer
-cette clé rétablit le suivi automatique. Le script local `theme-init.js`, chargé avant le CSS,
-évite un premier affichage dans le mauvais thème et synchronise `meta theme-color`. La page
-hors ligne et les résultats des liens de réveil utilisent le même thème et `static.css`.
 Les icônes (favicon SVG/ICO, apple-touch-icon, 192/512 et maskable), le manifeste et les écrans
 de lancement iOS sont dérivés du même symbole.
 
-La navigation comprend un lien d’évitement, des repères et titres, des labels et des messages
+La page comprend un lien d’évitement, des repères et titres, des labels et des messages
 liés aux champs. Les dialogues Radix piègent le focus, se ferment avec Échap et restituent le
 focus. Le statut se lit en texte, et les mises à jour SSE, résultats de réveil et erreurs sont
 annoncés dans des régions polies. Les animations respectent `prefers-reduced-motion`. Les
@@ -289,11 +289,12 @@ L’import/export conserve les endpoints existants et ne contient ni tokens ni p
 L’import demande une confirmation, affiche le bilan et accepte au maximum 512 Ko. Les secrets
 de tokens restent seulement en mémoire et disparaissent au rechargement.
 
-Validation de cette refonte : Chromium headless, rendu 390×844 (iPhone) et 1280×900 dans les
-deux thèmes, parcours des appareils, réveils, historique, tokens, planifications, pause, tags,
-export et repli hors ligne réel avec service worker. Axe ne remonte aucune violation sur les
-pages testées. Les captures restent hors Git sous `/tmp/opencode/spark-captures/`. Elles ne
-remplacent pas un essai sur iPhone physique ni avec un lecteur d’écran réel.
+Validation de cette refonte : Chromium headless, rendu 390×844 (iPhone) et 1280×900 en thème
+sombre (y compris avec `prefers-color-scheme: light`), parcours des appareils, réveils,
+historique, tokens, planifications, pause, tags, export et repli hors ligne réel avec service
+worker. Axe ne remonte aucune violation sur les pages testées. Les captures restent hors Git
+sous `/tmp/opencode/spark-captures/`. Elles ne remplacent pas un essai sur iPhone physique ni
+avec un lecteur d’écran réel.
 
 Pour reprendre la validation : redémarrer le serveur après toute modification des assets afin
 de recalculer le hash PWA, puis relancer sous Node 22 :

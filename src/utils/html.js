@@ -15,13 +15,12 @@ function renderPage({ title, status = 200, bodyClass = '', body }) {
   return {
     status,
     html: `<!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#050b10">
   <title>${escapeHtml(title)}</title>
-  <script src="/theme-init.js"></script>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/static.css">
 </head>

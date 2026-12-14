@@ -18,13 +18,13 @@ test('escapeHtml stringifies non-strings', () => {
   assert.equal(escapeHtml(42), '42');
 });
 
-test('wake result pages share the accessible, themed local shell', () => {
+test('wake result pages share the accessible, dark local shell', () => {
   const { html } = renderPage({ title: '<script>', body: '<h1>Succès</h1>' });
-  assert.match(html, /<html lang="fr">/);
+  assert.match(html, /<html lang="fr" class="dark">/);
   assert.match(html, /href="#main-content"/);
   assert.match(html, /<main id="main-content"/);
   assert.match(html, /<title>&lt;script&gt;<\/title>/);
-  assert.match(html, /src="\/theme-init.js"/);
+  assert.doesNotMatch(html, /theme-init\.js/);
   assert.match(html, /href="\/static.css"/);
   assert.doesNotMatch(html, /<script(?![^>]*src=)|\sstyle=|\son\w+=/i);
 });

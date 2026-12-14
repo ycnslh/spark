@@ -19,7 +19,7 @@ export function ShortcutsSection({ devices, secrets, onDismiss }: ShortcutsSecti
   );
 
   return (
-    <section id="raccourcis" aria-labelledby="links-heading" className="scroll-mt-24">
+    <section aria-labelledby="links-heading">
       <p className="text-primary text-xs font-medium tracking-widest uppercase">Raccourcis</p>
       <h2 id="links-heading" className="mt-1 text-2xl font-semibold tracking-tight">
         Liens directs
