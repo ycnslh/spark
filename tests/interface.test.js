@@ -49,6 +49,21 @@ test('the precache manifest contains only same-origin static files and never the
   }
 });
 
+test('the brand banner uses precached logo variants with explicit dimensions', () => {
+  const banner = fs.readFileSync(
+    path.resolve(__dirname, '../web/src/components/brand-banner.tsx'),
+    'utf8'
+  );
+  assert.match(banner, /alt="Spark, Network Wake Systems"/);
+  assert.match(banner, /const LOGO_WIDTH = 960;/);
+  assert.match(banner, /const LOGO_HEIGHT = 209;/);
+  assert.match(banner, /fetchPriority="high"/);
+  for (const asset of ['/spark-logo-480.webp', '/spark-logo-960.webp']) {
+    assert.ok(exists(asset), `Missing logo asset ${asset}`);
+    assert.ok(precache.includes(asset), `Precache missing ${asset}`);
+  }
+});
+
 test('the theme is applied before paint and follows the system by default', () => {
   const script = read('theme-init.js');
   function harness({ dark = false, saved = null, blocked = false } = {}) {

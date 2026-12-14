@@ -14,6 +14,8 @@ const STATIC_ASSETS = [
   '/icon-maskable-512.png',
   '/splash-1170x2532.png',
   '/splash-1290x2796.png',
+  '/spark-logo-480.webp',
+  '/spark-logo-960.webp',
   '/static.css',
   '/files/geist-latin-wght-normal.woff2',
   '/theme-init.js',
