@@ -17,7 +17,6 @@ import { ScheduleDialog } from '@/components/schedule-dialog';
 import { ScheduleSection } from '@/components/schedule-section';
 import { SettingsSection } from '@/components/settings-section';
 import { ShortcutsSection } from '@/components/shortcuts-section';
-import { ThemeToggle } from '@/components/theme-toggle';
 import { TokenDialog } from '@/components/token-dialog';
 import {
   AlertDialog,
@@ -274,30 +273,6 @@ export default function App() {
   return (
     <div className="bg-background min-h-svh">
       <BrandBanner />
-      <header className="bg-background/90 supports-backdrop-filter:bg-background/70 sticky top-0 z-40 border-b backdrop-blur">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3">
-          <nav
-            aria-label="Navigation principale"
-            className="text-muted-foreground grid flex-1 grid-cols-2 gap-x-2 gap-y-0.5 text-sm sm:flex sm:flex-none sm:gap-1"
-          >
-            {[
-              ['#appareils', 'Appareils'],
-              ['#planification', 'Planification'],
-              ['#raccourcis', 'Raccourcis'],
-              ['#reglages', 'Réglages'],
-            ].map(([href, label]) => (
-              <a
-                key={href}
-                href={href}
-                className="hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 rounded-md px-2.5 py-1.5 font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:outline-none"
-              >
-                {label}
-              </a>
-            ))}
-          </nav>
-          <ThemeToggle />
-        </div>
-      </header>
 
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 pb-16">
         <section className="py-6 sm:py-10" aria-labelledby="hero-heading">
@@ -342,7 +317,7 @@ export default function App() {
           </dl>
         </section>
 
-        <section id="appareils" aria-labelledby="devices-heading" className="scroll-mt-24">
+        <section aria-labelledby="devices-heading">
           <div className="flex flex-col gap-4">
             <div>
               <p className="text-primary text-xs font-medium tracking-widest uppercase">
@@ -448,28 +423,24 @@ export default function App() {
           )}
         </section>
 
-        <div className="my-12 border-t" />
+        <div className="mt-14 flex flex-col gap-14 sm:mt-20 sm:gap-20">
+          <ScheduleSection
+            schedules={schedules}
+            paused={paused}
+            loading={schedulesLoading}
+            onAdd={openNewSchedule}
+            onEdit={openEditSchedule}
+            onDelete={setDeleteSchedule}
+            onToggle={handleToggleSchedule}
+            onTogglePause={handleTogglePause}
+          />
 
-        <ScheduleSection
-          schedules={schedules}
-          paused={paused}
-          loading={schedulesLoading}
-          onAdd={openNewSchedule}
-          onEdit={openEditSchedule}
-          onDelete={setDeleteSchedule}
-          onToggle={handleToggleSchedule}
-          onTogglePause={handleTogglePause}
-        />
+          <ShortcutsSection devices={devices} secrets={secrets} onDismiss={dismissSecret} />
 
-        <div className="my-12 border-t" />
+          <SettingsSection tags={tags} onTagsChanged={refreshAll} onDataChanged={refreshAll} />
+        </div>
 
-        <ShortcutsSection devices={devices} secrets={secrets} onDismiss={dismissSecret} />
-
-        <div className="my-12 border-t" />
-
-        <SettingsSection tags={tags} onTagsChanged={refreshAll} onDataChanged={refreshAll} />
-
-        <footer className="text-muted-foreground mt-16 flex flex-col gap-2 border-t pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">
+        <footer className="text-muted-foreground mt-16 flex flex-col gap-2 text-sm sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-center gap-2">
             <ZapIcon aria-hidden="true" className="text-wake size-4" />
             Spark · Network wake systems.

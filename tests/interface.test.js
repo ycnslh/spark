@@ -2,7 +2,6 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
 
 const { readPrecacheAssets } = require('../src/routes/serviceWorker');
 
@@ -14,7 +13,7 @@ const exists = (name) => fs.existsSync(path.join(distDir, name));
 for (const file of ['index.html', 'offline.html']) {
   test(`${file}: French landmarks, skip link and same-origin CSP-compatible assets`, () => {
     const html = read(file);
-    assert.match(html, /<html lang="fr">/);
+    assert.match(html, /<html lang="fr" class="dark">/);
     assert.match(html, /href="#main-content"/);
     if (file === 'offline.html') assert.match(html, /<main[^>]*id="main-content"/);
     else assert.match(html, /<div id="root"><\/div>/);
@@ -42,7 +41,7 @@ test('the precache manifest contains only same-origin static files and never the
   assert.equal(precache.includes('/sw.js'), false);
   assert.ok(precache.includes('/offline.html'));
   assert.ok(precache.includes('/static.css'));
-  assert.ok(precache.includes('/theme-init.js'));
+  assert.equal(precache.includes('/theme-init.js'), false);
   for (const asset of precache) {
     assert.match(asset, /^\//);
     assert.ok(exists(asset), `Missing precached asset ${asset}`);
@@ -64,53 +63,39 @@ test('the brand banner uses precached logo variants with explicit dimensions', (
   }
 });
 
-test('the theme is applied before paint and follows the system by default', () => {
-  const script = read('theme-init.js');
-  function harness({ dark = false, saved = null, blocked = false } = {}) {
-    const state = { dark: false, colorScheme: '', meta: '' };
-    const root = {
-      classList: {
-        toggle(name, force) {
-          if (name === 'dark') state.dark = force;
-        },
-      },
-      style: {},
-    };
-    vm.runInNewContext(script, {
-      window: { matchMedia: () => ({ matches: dark }) },
-      localStorage: {
-        getItem() {
-          if (blocked) throw new Error('Blocked');
-          return saved;
-        },
-      },
-      document: {
-        documentElement: root,
-        querySelector: () => ({
-          setAttribute: (_name, value) => {
-            state.meta = value;
-          },
-        }),
-      },
-    });
-    state.colorScheme = root.style.colorScheme;
-    return state;
+test('the dark theme is forced from the markup, before paint', () => {
+  for (const file of ['index.html', 'offline.html']) {
+    const html = read(file);
+    assert.match(html, /<html lang="fr" class="dark">/);
+    assert.doesNotMatch(html, /theme-init\.js/);
+    assert.match(html, /<meta name="theme-color" content="#050b10"\s*\/?>/);
   }
 
-  assert.deepEqual(harness({ dark: true }), {
-    dark: true,
-    colorScheme: 'dark',
-    meta: '#050b10',
-  });
-  assert.deepEqual(harness({ saved: 'light', dark: true }), {
-    dark: false,
-    colorScheme: 'light',
-    meta: '#f1f8fb',
-  });
-  assert.equal(harness({ saved: 'dark' }).dark, true);
-  assert.equal(harness({ saved: 'system', dark: true }).dark, true);
-  assert.equal(harness({ saved: 'invalide', dark: false }).dark, false);
-  assert.equal(harness({ blocked: true, dark: true }).dark, true);
+  const shell = fs.readFileSync(path.resolve(__dirname, '../src/utils/html.js'), 'utf8');
+  assert.match(shell, /<html lang="fr" class="dark">/);
+  assert.doesNotMatch(shell, /theme-init\.js/);
+
+  const mainCss = fs
+    .readdirSync(path.join(distDir, 'assets'))
+    .find((file) => file.endsWith('.css') && file.startsWith('index-'));
+  assert.ok(mainCss);
+  for (const css of [`assets/${mainCss}`, 'static.css']) {
+    const content = read(css);
+    assert.match(content, /color-scheme:\s*dark/);
+    assert.ok(content.includes('#050b10'), `${css} missing the dark background`);
+    assert.equal(content.includes('#f1f8fb'), false, `${css} still ships the light background`);
+  }
+});
+
+test('the single page drops the navigation bar and the theme toggle', () => {
+  const app = fs.readFileSync(path.resolve(__dirname, '../web/src/App.tsx'), 'utf8');
+  assert.doesNotMatch(app, /<nav\b|Navigation principale|ThemeToggle|next-themes/);
+  assert.doesNotMatch(app, /#appareils|#planification|#raccourcis|#reglages/);
+  assert.doesNotMatch(app, /my-12 border-t|sticky top-0/);
+  assert.equal(
+    fs.existsSync(path.resolve(__dirname, '../web/src/components/theme-toggle.tsx')),
+    false
+  );
 });
 
 test('both Tailwind bundles expose the shadcn token contract', () => {
@@ -123,6 +108,5 @@ test('both Tailwind bundles expose the shadcn token contract', () => {
     for (const token of ['--background', '--foreground', '--primary', '--ring', '--radius']) {
       assert.ok(content.includes(token), `${css} missing ${token}`);
     }
-    assert.match(content, /\.dark\b/);
   }
 });

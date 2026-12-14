@@ -53,13 +53,6 @@ module.exports = [
     },
   },
   {
-    files: ['public/theme-init.js'],
-    languageOptions: {
-      sourceType: 'script',
-      globals: globals.browser,
-    },
-  },
-  {
     files: ['public/sw.js'],
     languageOptions: {
       sourceType: 'script',

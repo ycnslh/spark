@@ -78,7 +78,7 @@ export function ScheduleSection({
   }
 
   return (
-    <section id="planification" aria-labelledby="schedules-heading" className="scroll-mt-24">
+    <section aria-labelledby="schedules-heading">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-primary text-xs font-medium tracking-widest uppercase">

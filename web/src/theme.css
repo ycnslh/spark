@@ -4,12 +4,11 @@
  * Spark · brand kit v1
  * Fond #050b10 · pistes cyan #23e4fa · impulsion ambre #ffba4c
  * Blanc froid #e9f8ff · contour #1b3741
- * Le thème sombre est la référence ; le thème clair en est la déclinaison
- * lisible (cyan/ambre assombris pour rester conformes WCAG AA).
+ * Thème sombre unique : les tokens sont posés sur :root et la classe `dark`
+ * est présente dès le HTML. Aucune déclinaison claire n’est maintenue.
  */
 
 @theme inline {
-  --color-night: var(--night);
   --font-heading: var(--font-sans);
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
@@ -54,48 +53,9 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Thème clair : papier froid, cyan profond, ambre brûlé. */
-:root {
-  /* Fond de marque constant : le logo complet garde son texte blanc. */
-  --night: #050b10;
-  --background: #f1f8fb;
-  --foreground: #071820;
-  --card: #ffffff;
-  --card-foreground: #071820;
-  --popover: #ffffff;
-  --popover-foreground: #071820;
-  --primary: #0b6f7d;
-  --primary-foreground: #f0fdff;
-  --secondary: #e3f1f6;
-  --secondary-foreground: #0b2b34;
-  --muted: #e6f1f5;
-  --muted-foreground: #4a6570;
-  --accent: #ffe9c4;
-  --accent-foreground: #6b3d00;
-  --wake: #c47a00;
-  --wake-foreground: #2a1800;
-  --destructive: #b42318;
-  --border: #d3e3ea;
-  --input: #6b8791;
-  --ring: #0b6f7d;
-  --chart-1: #0b6f7d;
-  --chart-2: #b26a00;
-  --chart-3: #2b8496;
-  --chart-4: #4a6570;
-  --chart-5: #9db6be;
-  --radius: 0.75rem;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #071820;
-  --sidebar-primary: #0b6f7d;
-  --sidebar-primary-foreground: #f0fdff;
-  --sidebar-accent: #ffe9c4;
-  --sidebar-accent-foreground: #6b3d00;
-  --sidebar-border: #d3e3ea;
-  --sidebar-ring: #0b6f7d;
-}
-
 /* Thème sombre de référence : #050b10, cyan néon, impulsion ambre. */
-.dark {
+:root {
+  color-scheme: dark;
   --background: #050b10;
   --foreground: #e9f8ff;
   --card: #08131a;
@@ -129,6 +89,7 @@
   --sidebar-accent-foreground: #ffd79a;
   --sidebar-border: #1b3741;
   --sidebar-ring: #23e4fa;
+  --radius: 0.75rem;
 }
 
 :root {
@@ -157,6 +118,7 @@
   }
   html {
     @apply scroll-smooth font-sans antialiased;
+    color-scheme: dark;
   }
   @media (prefers-reduced-motion: reduce) {
     html {

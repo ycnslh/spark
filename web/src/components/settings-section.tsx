@@ -125,7 +125,7 @@ export function SettingsSection({ tags, onTagsChanged, onDataChanged }: Settings
   }
 
   return (
-    <section id="reglages" aria-labelledby="settings-heading" className="scroll-mt-24">
+    <section aria-labelledby="settings-heading">
       <p className="text-primary text-xs font-medium tracking-widest uppercase">À votre façon</p>
       <h2 id="settings-heading" className="mt-1 text-2xl font-semibold tracking-tight">
         Organiser et sauvegarder
