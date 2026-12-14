@@ -254,7 +254,12 @@ MIT
 ## Interface, thèmes et accessibilité
 
 L’interface est reconstruite avec shadcn/ui (style `radix-nova`) et Tailwind CSS 4. Les
-tokens shadcn définissent surfaces, texte, accent vert, rayons et focus dans `web/src/theme.css`.
+tokens shadcn définissent surfaces, texte, accent, rayons et focus dans `web/src/theme.css`.
+L’identité suit le kit de marque v1 : fond `#050b10`, pistes cyan `#23e4fa`, impulsion ambre
+`#ffba4c`, blanc froid `#e9f8ff` et contour `#1b3741`. Le thème sombre est la référence, le
+thème clair en est la déclinaison lisible (cyan `#0b6f7d`, ambre `#c47a00`) ; l’ambre est
+réservé au bouton « Réveiller » et aux retours d’envoi. Les contrastes des paires de tokens
+sont vérifiés AA.
 Aucun composant d’une autre bibliothèque n’est utilisé : boutons, cartes, dialogues, menus,
 sélecteurs, cases, interrupteurs, tableaux, badges et notifications viennent de `shadcn`/Radix.
 La grille des appareils s’adapte à la largeur ; le tableau des planifications devient une liste
@@ -265,6 +270,8 @@ Clair et Sombre ; next-themes mémorise le choix dans `localStorage` (`spark-the
 cette clé rétablit le suivi automatique. Le script local `theme-init.js`, chargé avant le CSS,
 évite un premier affichage dans le mauvais thème et synchronise `meta theme-color`. La page
 hors ligne et les résultats des liens de réveil utilisent le même thème et `static.css`.
+Les icônes (favicon SVG/ICO, apple-touch-icon, 192/512 et maskable), le manifeste et les écrans
+de lancement iOS sont dérivés du même symbole.
 
 La navigation comprend un lien d’évitement, des repères et titres, des labels et des messages
 liés aux champs. Les dialogues Radix piègent le focus, se ferment avec Échap et restituent le
